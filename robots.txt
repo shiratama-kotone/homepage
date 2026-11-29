@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+Disallow: /404.html
+Disallow: /500.html
+Disallow: /google30e02b3b38cb5a35.html
+Disallow: /maintenance.html
+
+Sitemap: https://homepage.shiratama-kotone.jp/sitemap.xml
