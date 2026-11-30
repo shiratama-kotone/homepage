@@ -190,3 +190,17 @@ document.querySelectorAll(".sexual-warning").forEach(el => {
     </div>
   `;
 });
+
+document.querySelectorAll(".ai-warning").forEach(el => {
+  el.innerHTML = `
+    <svg xmlns="http://www.w3.org/2000/svg"
+         viewBox="0 -960 960 960"
+         aria-hidden="true">
+      <path d="m40-120 440-760 440 760H40Zm115.33-66.67h649.34L480-746.67l-324.67 560Zm351.17-60.95q9.5-9.61 9.5-23.83 0-14.22-9.62-23.72-9.61-9.5-23.83-9.5-14.22 0-23.72 9.62-9.5 9.62-9.5 23.83 0 14.22 9.62 23.72 9.62 9.5 23.83 9.5 14.22 0 23.72-9.62ZM449.33-352H516v-216h-66.67v216ZM480-466.67Z"/>
+    </svg>
+    <div class="ai-warning-content">
+      <strong>AI生成コンテンツに関する注意</strong>
+      このページの文章・画像・その他の内容には、AIによって生成されたもの、またはAI生成の内容を一部に含むものがあります。
+    </div>
+  `;
+});
