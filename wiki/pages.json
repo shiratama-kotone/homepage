@@ -1,9 +1,93 @@
 [
   {
     "title": "ゆゆゆ",
-    "description": "このサイトの管理人",
-    "tags": ["人物", "管理人"],
+    "description": "このサイトの管理人について。",
+    "tags": [
+      "人物",
+      "管理人"
+    ],
     "url": "/wiki/character/yuyuyu.html"
+  },
+  {
+    "title": "人物",
+    "description": "人物に関する記事のカテゴリ。",
+    "tags": [
+      "人物",
+      "カテゴリ"
+    ],
+    "url": "/wiki/character/"
+  },
+  {
+    "title": "可不",
+    "description": "音楽的同位体 可不について。",
+    "tags": [
+      "音楽的同位体",
+      "可不",
+      "音声合成"
+    ],
+    "url": "/wiki/character/kafu.html"
+  },
+  {
+    "title": "AI（人工知能）",
+    "aliases": [
+      "AI",
+      "人工知能",
+      "生成AI"
+    ],
+    "description": "人工知能の基礎、機械学習、生成AI、活用分野や課題を解説。",
+    "tags": [
+      "AI",
+      "人工知能",
+      "機械学習",
+      "深層学習",
+      "生成AI"
+    ],
+    "url": "/wiki/character/ai/"
+  },
+  {
+    "title": "ChatGPT",
+    "aliases": [
+      "チャットGPT",
+      "チャットジーピーティー"
+    ],
+    "description": "OpenAIが提供する対話型の生成AIサービスについて。",
+    "tags": [
+      "AI",
+      "人工知能",
+      "生成AI",
+      "OpenAI",
+      "チャットボット"
+    ],
+    "url": "/wiki/character/ai/chatgpt.html"
+  },
+  {
+    "title": "ゲーム",
+    "description": "ゲームに関する記事のカテゴリ。",
+    "tags": [
+      "ゲーム",
+      "カテゴリ"
+    ],
+    "url": "/wiki/game/"
+  },
+  {
+    "title": "アーケードゲーム",
+    "description": "ゲームセンターなどに設置される業務用ゲーム。",
+    "tags": [
+      "ゲーム",
+      "アーケード",
+      "カテゴリ"
+    ],
+    "url": "/wiki/game/ac/"
+  },
+  {
+    "title": "音楽ゲーム",
+    "description": "音楽に合わせて操作するゲームのカテゴリ。",
+    "tags": [
+      "ゲーム",
+      "音楽ゲーム",
+      "音ゲー"
+    ],
+    "url": "/wiki/game/ac/music/"
   },
   {
     "title": "CHUNITHM",
@@ -11,50 +95,77 @@
       "チュウニズム",
       "ちゅうにずむ"
     ],
-    "description": "ぼくのかんがえた さいきょうの おんがくげーむ",
-    "tags": ["音ゲー", "SEGA"],
+    "description": "セガのアーケード音楽ゲーム。",
+    "tags": [
+      "音ゲー",
+      "SEGA",
+      "アーケードゲーム"
+    ],
     "url": "/wiki/game/ac/music/chunithm/"
   },
   {
-    "title":"音楽",
-    "description":"音楽",
-    "url":"/wiki/music/"
+    "title": "音楽",
+    "description": "音楽に関する記事のカテゴリ。",
+    "tags": [
+      "音楽",
+      "カテゴリ"
+    ],
+    "url": "/wiki/music/"
   },
- {
+  {
     "title": "ボーカロイド楽曲",
     "aliases": [
       "ボカロ",
       "ボカロ曲"
     ],
-    "description": "ボカロ曲とは、音声合成ソフトで歌声を作った楽曲。",
-    "tags": ["ボカロ", "ヤマハ"],
+    "description": "音声合成ソフトなどを使って制作された楽曲について。",
+    "tags": [
+      "ボカロ",
+      "音声合成",
+      "ヤマハ"
+    ],
     "url": "/wiki/music/vocaloid/"
   },
- {
-    "title": "可不",
-    "description": "音楽的同位体 可不",
-    "tags": ["音楽的同位体", "可不"],
-    "url": "/wiki/character/kafu.html"
-  },
- {
+  {
     "title": "音楽的同位体プロジェクト",
     "aliases": [
       "音楽的同位体"
     ],
-    "description": "音楽的同位体プロジェクト",
-    "tags": ["音楽的同位体", "KAMITSUBAKI STUDIO"],
+    "description": "音楽的同位体プロジェクトについて。",
+    "tags": [
+      "音楽的同位体",
+      "KAMITSUBAKI STUDIO"
+    ],
     "url": "/wiki/music/vocaloid/ongakuteki-doitai.html"
   },
-   {
+  {
     "title": "少女レイ",
-    "description": "みきとP - 少女レイ",
-    "tags": ["ボカロ", "みきとP"],
+    "description": "みきとPによる楽曲「少女レイ」について。",
+    "tags": [
+      "ボカロ",
+      "みきとP",
+      "楽曲"
+    ],
     "url": "/wiki/music/vocaloid/syojoray.html"
-  }
-     {
+  },
+  {
+    "title": "ナムコオリジナル",
+    "description": "太鼓の達人のナムコオリジナル楽曲カテゴリ。",
+    "tags": [
+      "ナムコオリジナル",
+      "太鼓の達人"
+    ],
+    "url": "/wiki/music/namco-original/"
+  },
+  {
     "title": "ダーク・エクス・マキナ♡",
-    "description": "マキナ the DARK prod. 坪井リヒト(BNSI)",
-    "tags": ["ナムコオリジナル", "マキナ the DARK","メスガキ","エイプリルフール"],
-    "url": "/wiki/music/vocaloid/syojoray.html"
+    "description": "マキナ the DARKによる太鼓の達人のナムコオリジナル楽曲。",
+    "tags": [
+      "ナムコオリジナル",
+      "マキナ the DARK",
+      "エイプリルフール",
+      "太鼓の達人"
+    ],
+    "url": "/wiki/music/namco-original/dark-ex-machina.html"
   }
 ]
