@@ -5,6 +5,7 @@
   {"title":"ページのスクリーンショット取得","desc":"いろいろなページのスクリーンショットを取得","category":"解析","url":"/tools/program/page-screenshot.html"},
   {"title":"迷路ジェネレーター","desc":"迷路を作る","category":"便利","url":"/tools/useful/maze-gen.html"},
   {"title":"高機能電卓","desc":"四則演算・三角関数・対数・階乗などに対応","category":"便利","url":"/tools/useful/calculator.html"},
+  {"title":"BMI計算","desc":"身長と体重からBMIを計算","category":"健康","url":"/tools/health/bmi.html"},
   {"title":"midi再生","desc":"midiを再生する","category":"便利","url":"/tools/useful/midi-play.html"},
   {"title":"CHUNITHMレート計算","desc":"CHUNITHMのレートを計算する","category":"chunithm","url":"/tools/chunithm/rating.html"},
   {"title":"CHUNITHM単曲レート計算","desc":"CHUNITHMの単曲レートを計算する","category":"chunithm","url":"/tools/chunithm/single-track.html"},

@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BMI計算</title>
+<link rel="stylesheet" href="/style/style.css">
+<link rel="icon" href="/assets/favicon.ico">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XGM94MF3RY');
+</script>
+<style>
+.bmi-wrap{max-width:620px;margin:0 auto}
+.bmi-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:18px 0}
+.bmi-field{display:block;margin:16px 0}
+.bmi-field span{display:block;font-weight:600;margin-bottom:7px}
+.bmi-field input{box-sizing:border-box;width:100%;padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;font-size:1rem}
+.bmi-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.bmi-actions button{flex:1;min-height:46px;padding:10px 16px;border:1px solid var(--border);border-radius:9px;background:var(--link);color:white;font:inherit;cursor:pointer}
+.bmi-actions button.secondary{background:var(--card);color:var(--text)}
+#bmi-result{margin-top:18px;padding:18px;border-radius:12px;background:var(--bg);border:1px solid var(--border)}
+#bmi-value{font-size:2.2rem;font-weight:700;overflow-wrap:anywhere}
+.bmi-note{color:var(--muted);font-size:.94rem;line-height:1.7}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div id="header"></div>
+<main class="content bmi-wrap">
+<h1>BMI計算</h1>
+<p>身長と体重からBMIを計算するツールだよ。</p>
+<section class="bmi-card" aria-label="BMI入力">
+<form id="bmi-form">
+<label class="bmi-field" for="bmi-height">
+<span>身長（cm）</span>
+<input id="bmi-height" name="height" type="number" inputmode="decimal" min="1" max="300" step="0.1" placeholder="例：160" required>
+</label>
+<label class="bmi-field" for="bmi-weight">
+<span>体重（kg）</span>
+<input id="bmi-weight" name="weight" type="number" inputmode="decimal" min="0.1" max="1000" step="0.1" placeholder="例：50" required>
+</label>
+<div class="bmi-actions">
+<button type="submit">計算する</button>
+<button class="secondary" type="reset">リセット</button>
+</div>
+</form>
+<div id="bmi-result" aria-live="polite" hidden>
+<div class="bmi-note">計算結果</div>
+<div id="bmi-value">--</div>
+<div class="bmi-note">BMI = 体重(kg) ÷ 身長(m) ÷ 身長(m)</div>
+</div>
+<p id="bmi-error" class="bmi-note" role="alert" hidden></p>
+</section>
+<section class="bmi-card">
+<h2>結果について</h2>
+<p class="bmi-note">BMIは身長と体重から算出する数値で、これだけで健康状態や体型を判断することはできないよ。</p>
+<p class="bmi-note">特に18歳未満は成長の途中なので、成人向けのBMI基準をそのまま当てはめることはできないよ。子どもの評価には年齢や性別などを考慮した成長曲線等が使われるよ。</p>
+</section>
+</main>
+<div id="footer"></div>
+<script src="/script/script.js"></script>
+<script src="/script/tools/bmi.js"></script>
+</body>
+</html>
