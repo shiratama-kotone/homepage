@@ -15,7 +15,7 @@
   gtag('config', 'G-XGM94MF3RY');
 </script>
 <style>
-.bmi-wrap{max-width:620px;margin:0 auto}
+.bmi-wrap{max-width:760px;margin:0 auto}
 .bmi-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:18px 0}
 .bmi-field{display:block;margin:16px 0}
 .bmi-field span{display:block;font-weight:600;margin-bottom:7px}
@@ -26,6 +26,14 @@
 #bmi-result{margin-top:18px;padding:18px;border-radius:12px;background:var(--bg);border:1px solid var(--border)}
 #bmi-value{font-size:2.2rem;font-weight:700;overflow-wrap:anywhere}
 .bmi-note{color:var(--muted);font-size:.94rem;line-height:1.7}
+.bmi-formula{font-size:1.1rem;font-weight:600}
+.bmi-table-wrap{overflow-x:auto;margin:12px 0}
+.bmi-table{width:100%;border-collapse:collapse;min-width:300px}
+.bmi-table th,.bmi-table td{padding:10px 12px;border:1px solid var(--border);text-align:left}
+.bmi-table th{background:var(--bg)}
+.bmi-table tr.bmi-match{animation:bmi-flash 1s steps(1,end) infinite}
+@keyframes bmi-flash{0%,49.999%{outline:3px solid #e53935;outline-offset:-3px}50%,100%{outline:3px solid transparent;outline-offset:-3px}}
+@media(prefers-reduced-motion:reduce){.bmi-table tr.bmi-match{animation:none;outline:3px solid #e53935;outline-offset:-3px}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -52,14 +60,49 @@
 <div id="bmi-result" aria-live="polite" hidden>
 <div class="bmi-note">計算結果</div>
 <div id="bmi-value">--</div>
-<div class="bmi-note">BMI = 体重(kg) ÷ 身長(m) ÷ 身長(m)</div>
+<div class="bmi-note bmi-formula">BMI = 体重(kg) ÷ (身長(m))²</div>
+<p class="bmi-note">下の表では、計算した数値が当てはまる区分を赤枠で点滅表示するよ。</p>
 </div>
 <p id="bmi-error" class="bmi-note" role="alert" hidden></p>
 </section>
 <section class="bmi-card">
-<h2>結果について</h2>
-<p class="bmi-note">BMIは身長と体重から算出する数値で、これだけで健康状態や体型を判断することはできないよ。</p>
-<p class="bmi-note">特に18歳未満は成長の途中なので、成人向けのBMI基準をそのまま当てはめることはできないよ。子どもの評価には年齢や性別などを考慮した成長曲線等が使われるよ。</p>
+<h2>日本肥満学会の基準（成人）</h2>
+<div class="bmi-table-wrap">
+<table class="bmi-table">
+<thead><tr><th>BMI</th><th>判定</th></tr></thead>
+<tbody id="bmi-japan">
+<tr data-min="-Infinity" data-max="18.5"><td>18.5未満</td><td>低体重</td></tr>
+<tr data-min="18.5" data-max="25"><td>18.5以上 25未満</td><td>普通体重</td></tr>
+<tr data-min="25" data-max="30"><td>25以上 30未満</td><td>肥満（1度）</td></tr>
+<tr data-min="30" data-max="35"><td>30以上 35未満</td><td>肥満（2度）</td></tr>
+<tr data-min="35" data-max="40"><td>35以上 40未満</td><td>肥満（3度）</td></tr>
+<tr data-min="40" data-max="Infinity"><td>40以上</td><td>肥満（4度）</td></tr>
+</tbody>
+</table>
+</div>
+<p class="bmi-note">日本肥満学会の成人向け肥満度分類。BMI 25以上が肥満に分類されるけど、肥満と肥満症は同じ意味ではないよ。</p>
+</section>
+<section class="bmi-card">
+<h2>WHOの基準（成人）</h2>
+<div class="bmi-table-wrap">
+<table class="bmi-table">
+<thead><tr><th>BMI</th><th>判定</th></tr></thead>
+<tbody id="bmi-who">
+<tr data-min="-Infinity" data-max="18.5"><td>18.5未満</td><td>Underweight（低体重）</td></tr>
+<tr data-min="18.5" data-max="25"><td>18.5以上 25未満</td><td>Normal range（普通体重）</td></tr>
+<tr data-min="25" data-max="30"><td>25以上 30未満</td><td>Pre-obese（過体重）</td></tr>
+<tr data-min="30" data-max="35"><td>30以上 35未満</td><td>Obese class I（肥満・クラスI）</td></tr>
+<tr data-min="35" data-max="40"><td>35以上 40未満</td><td>Obese class II（肥満・クラスII）</td></tr>
+<tr data-min="40" data-max="Infinity"><td>40以上</td><td>Obese class III（肥満・クラスIII）</td></tr>
+</tbody>
+</table>
+</div>
+<p class="bmi-note">WHOの成人向け分類。日本の基準とは、主に25以上の区分名が異なるよ。</p>
+</section>
+<section class="bmi-card">
+<h2>注意事項</h2>
+<p class="bmi-note">BMIは身長と体重から算出する体格指数で、これだけで健康状態を判断することはできないよ。</p>
+<p class="bmi-note">この2つの表は成人向けの基準だよ。18歳未満は成長の途中なので、成人向けBMIの区分を健康状態や体型の判定に使うことはできないよ。子どもの評価には年齢や性別などを考慮した成長曲線等が使われるよ。赤枠は数値上の該当区分を示すだけで、診断ではないよ。</p>
 </section>
 </main>
 <div id="footer"></div>
