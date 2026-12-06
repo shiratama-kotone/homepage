@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="ニコニコ動画20周年まで、そして20周年からの時間をカウントします。">
+<title>ニコニコ動画20周年まで</title>
+<link rel="stylesheet" href="/style/style.css">
+<link rel="icon" href="/assets/favicon.ico">
+<style>
+#niconico-countdown{--count-muted:var(--muted,#707080);color:var(--text,#252536);width:100vw;max-width:none;margin-left:calc(50% - 50vw);padding:clamp(16px,4vw,42px);box-sizing:border-box;text-align:center}
+#niconico-countdown h1{margin:0 0 clamp(24px,5vw,48px);font-size:clamp(1.65rem,5vw,3rem);line-height:1.35}
+#niconico-countdown .countdown-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1.5vw,16px);width:100%}
+#niconico-countdown .countdown-unit{min-width:0;padding:clamp(10px,2.5vw,26px) 3px;border:1px solid var(--border,#dedee8);border-radius:14px;background:var(--card,#fff)}
+#niconico-countdown .countdown-value{display:block;font-size:clamp(1.15rem,5.8vw,5rem);font-weight:750;font-variant-numeric:tabular-nums;line-height:1.15;letter-spacing:-.045em;white-space:nowrap}
+#niconico-countdown .countdown-label{display:block;margin-top:9px;color:var(--count-muted);font-size:clamp(.72rem,2vw,1rem)}
+#niconico-countdown .target-date{margin:22px 0 0;color:var(--count-muted);font-size:.9rem}
+@media(max-width:480px){#niconico-countdown{padding-inline:10px}#niconico-countdown .countdown-grid{gap:4px}#niconico-countdown .countdown-unit{border-radius:8px;padding-inline:1px}#niconico-countdown .countdown-value{font-size:clamp(1rem,5.8vw,1.8rem)}}
+</style>
+</head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XGM94MF3RY');
+</script>
+<body>
+<div id="header"></div>
+<main class="content" id="niconico-countdown">
+<h1 id="countdown-title">ニコニコ動画20周年まで</h1>
+<section class="countdown-grid" aria-label="20周年までの時間">
+<div class="countdown-unit"><span class="countdown-value" id="days">---</span><span class="countdown-label">日</span></div>
+<div class="countdown-unit"><span class="countdown-value" id="hours">--</span><span class="countdown-label">時</span></div>
+<div class="countdown-unit"><span class="countdown-value" id="minutes">--</span><span class="countdown-label">分</span></div>
+<div class="countdown-unit"><span class="countdown-value" id="seconds">--</span><span class="countdown-label">秒</span></div>
+<div class="countdown-unit"><span class="countdown-value" id="milliseconds">.---</span><span class="countdown-label">ミリ秒</span></div>
+</section>
+<p class="target-date">2026年12月12日 21時06分（日本時間）</p>
+</main>
+<div id="footer"></div>
+<script src="/script/script.js"></script>
+<script src="/script/tools/sns/niconico-20th.js"></script>
+</body>
+</html>

@@ -6,8 +6,36 @@ fetch("/tools/tools.json")
   .then(res => res.json())
   .then(data => {
     tools = data;
+    renderCategories();
     render(tools);
   });
+
+/* ===== tools.json からカテゴリを自動生成 ===== */
+function renderCategories(){
+  const filter = document.querySelector(".filter");
+  if(!filter) return;
+
+  const categories = [...new Set(tools
+    .map(tool => tool.category)
+    .filter(category => typeof category === "string" && category.trim())
+  )];
+
+  filter.replaceChildren();
+
+  const allButton = document.createElement("button");
+  allButton.type = "button";
+  allButton.textContent = "全て";
+  allButton.addEventListener("click", () => filterCategory("all"));
+  filter.appendChild(allButton);
+
+  categories.forEach(category => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = category;
+    button.addEventListener("click", () => filterCategory(category));
+    filter.appendChild(button);
+  });
+}
 
 /* ===== 描画 ===== */
 function render(list){

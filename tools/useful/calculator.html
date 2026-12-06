@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>高機能電卓</title>
+<link rel="stylesheet" href="/style/style.css">
+<link rel="icon" href="/assets/favicon.ico">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-XGM94MF3RY');
+</script>
+<style>
+.calc-wrap{max-width:760px;margin:0 auto}
+.calc-screen{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px;margin:16px 0;min-height:112px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+#calc-expression{font-family:"Noto Sans Math",sans-serif;font-size:1.05rem;color:var(--muted);min-height:1.6em;overflow-wrap:anywhere;text-align:right}
+#calc-result{font-family:"Noto Sans Math",sans-serif;font-size:2rem;font-weight:700;text-align:right;overflow-wrap:anywhere;min-height:1.4em}
+.calc-history-item{font-family:"Noto Sans Math",sans-serif}
+.calc-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.calc-toolbar button,.calc-key{border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);padding:12px 8px;font-size:1rem;cursor:pointer;min-height:48px}
+.calc-toolbar button{flex:1}
+.calc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.calc-key{font-size:1.08rem}
+.calc-key:active,.calc-toolbar button:active{filter:brightness(.92)}
+.calc-key.operator{background:var(--bg);font-weight:700}
+.calc-key.action{color:var(--link)}
+.calc-key.equals{background:var(--link);color:white;font-weight:700}
+.calc-options{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.calc-options label{display:flex;align-items:center;gap:6px}
+#calc-history{margin-top:18px}
+.calc-history-item{padding:10px 12px;border:1px solid var(--border);border-radius:9px;margin:8px 0;background:var(--card);cursor:pointer;overflow-wrap:anywhere}
+.calc-history-item small{display:block;color:var(--muted)}
+@media(max-width:480px){.calc-grid{gap:6px}.calc-key{padding:10px 3px;font-size:.98rem;min-height:46px}.calc-screen{padding:12px}#calc-result{font-size:1.7rem}}
+</style>
+</head>
+<body>
+<div id="header"></div>
+<main class="content calc-wrap">
+<h1>高機能電卓</h1>
+<p>四則演算から三角関数・対数・階乗まで計算できる電卓だよ。</p>
+<div class="calc-options">
+<label><input type="radio" name="angle" value="DEG" checked> DEG</label>
+<label><input type="radio" name="angle" value="RAD"> RAD</label>
+<label><input type="checkbox" id="calc-inverse"> 逆三角関数</label>
+</div>
+<section class="calc-screen" aria-live="polite">
+<div id="calc-expression"> </div>
+<div id="calc-result">0</div>
+</section>
+<div class="calc-toolbar">
+<button type="button" id="calc-memory-clear">MC</button>
+<button type="button" id="calc-memory-recall">MR</button>
+<button type="button" id="calc-memory-add">M+</button>
+<button type="button" id="calc-memory-sub">M−</button>
+<button type="button" id="calc-copy">結果をコピー</button>
+</div>
+<div class="calc-grid" id="calc-keys">
+<button class="calc-key action" data-insert="(">(</button>
+<button class="calc-key action" data-insert=")">)</button>
+<button class="calc-key action" data-insert="^2">x²</button>
+<button class="calc-key action" data-insert="^">xʸ</button>
+<button class="calc-key action" data-action="backspace">⌫</button>
+
+<button class="calc-key action" data-func="sin">sin</button>
+<button class="calc-key action" data-func="cos">cos</button>
+<button class="calc-key action" data-func="tan">tan</button>
+<button class="calc-key action" data-func="sqrt">√</button>
+<button class="calc-key action" data-action="clear">AC</button>
+
+<button class="calc-key action" data-func="asin">sin⁻¹</button>
+<button class="calc-key action" data-func="acos">cos⁻¹</button>
+<button class="calc-key action" data-func="atan">tan⁻¹</button>
+<button class="calc-key action" data-insert="π">π</button>
+<button class="calc-key operator" data-insert="÷">÷</button>
+
+<button class="calc-key action" data-func="log">log</button>
+<button class="calc-key action" data-func="ln">ln</button>
+<button class="calc-key action" data-func="abs">|x|</button>
+<button class="calc-key action" data-insert="e">e</button>
+<button class="calc-key operator" data-insert="×">×</button>
+
+<button class="calc-key" data-insert="7">7</button>
+<button class="calc-key" data-insert="8">8</button>
+<button class="calc-key" data-insert="9">9</button>
+<button class="calc-key action" data-insert="!">n!</button>
+<button class="calc-key operator" data-insert="−">−</button>
+
+<button class="calc-key" data-insert="4">4</button>
+<button class="calc-key" data-insert="5">5</button>
+<button class="calc-key" data-insert="6">6</button>
+<button class="calc-key action" data-insert="%">%</button>
+<button class="calc-key operator" data-insert="+">+</button>
+
+<button class="calc-key" data-insert="1">1</button>
+<button class="calc-key" data-insert="2">2</button>
+<button class="calc-key" data-insert="3">3</button>
+<button class="calc-key action" data-insert=",">,</button>
+<button class="calc-key equals" data-action="equals">=</button>
+
+<button class="calc-key" data-insert="0" style="grid-column:span 2">0</button>
+<button class="calc-key" data-insert=".">.</button>
+<button class="calc-key action" data-insert="Ans">Ans</button>
+<button class="calc-key action" data-insert="×10^">×10ⁿ</button>
+</div>
+<section id="calc-history">
+<h2>計算履歴</h2>
+<button type="button" id="calc-history-clear">履歴を消去</button>
+<div id="calc-history-list"><p>まだ履歴はないよ。</p></div>
+</section>
+</main>
+<div id="footer"></div>
+<script src="/script/script.js"></script>
+<script src="/script/tools/calculator.js"></script>
+</body>
+</html>

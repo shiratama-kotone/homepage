@@ -40,6 +40,10 @@ var fragment=document.createDocumentFragment(),last=0,match,changed=false;
 var currentPath=getCurrentPath();
 while((match=linkPattern.exec(value))!==null){
 var name=match[0],url=pageMap[name],normalized=normalizePath(url);
+var asciiWord=/^[A-Za-z0-9]+$/.test(name);
+var before=match.index>0?value.charAt(match.index-1):"";
+var after=match.index+name.length<value.length?value.charAt(match.index+name.length):"";
+if(asciiWord&&(/[A-Za-z0-9]/.test(before)||/[A-Za-z0-9]/.test(after)))continue;
 if(match.index>last)fragment.appendChild(document.createTextNode(value.slice(last,match.index)));
 if(normalized!==currentPath&&!linkedPages.has(normalized)){
 var anchor=document.createElement("a");anchor.href=url;anchor.textContent=name;fragment.appendChild(anchor);
