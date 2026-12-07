@@ -6,7 +6,7 @@ const BASE_URL = "https://homepage.shiratama-kotone.jp";
 const ROOT_DIR = __dirname;
 const OUTPUT = path.join(ROOT_DIR, "sitemap.xml");
 
-// These files are utilities, templates, or error pages, not search landing pages.
+// Utilities, templates, and error pages are not search landing pages.
 const EXCLUDED_FILES = new Set([
   "404.html",
   "500.html",
@@ -18,9 +18,7 @@ const EXCLUDED_FILES = new Set([
   "wiki/search.html"
 ]);
 
-const EXCLUDED_DIRECTORIES = [
-  "wiki/template/"
-];
+const EXCLUDED_DIRECTORIES = ["wiki/template/"];
 
 function toPosix(value) {
   return value.split(path.sep).join("/");
@@ -65,58 +63,16 @@ function getHtmlFiles(dir) {
   return results;
 }
 
-function encodePath(relative) {
-  return relative.split("/").map(encodeURIComponent).join("/");
-}
-
 function canonicalPath(relative) {
   if (relative === "index.html") return "/";
   if (relative.endsWith("/index.html")) {
     return "/" + relative.slice(0, -"index.html".length);
   }
-  return "/" + relative;
+  return "/" + relative.replace(/\.html$/i, "");
 }
 
-function normalizeInternalLinks(html, availableHtmlFiles) {
-  return html.replace(
-    /\bhref\s*=\s*(["'])(\/[^"'<>]*)\1/gi,
-    (match, quote, value) => {
-      const suffixIndex = value.search(/[?#]/);
-      const pathname = suffixIndex === -1 ? value : value.slice(0, suffixIndex);
-      const suffix = suffixIndex === -1 ? "" : value.slice(suffixIndex);
-
-      let decodedPath;
-      try {
-        decodedPath = decodeURIComponent(pathname);
-      } catch {
-        return match;
-      }
-
-      let canonical = pathname;
-
-      if (decodedPath === "/index.html") {
-        canonical = "/";
-      } else if (decodedPath.endsWith("/index.html")) {
-        canonical = pathname.slice(0, pathname.lastIndexOf("/index.html") + 1);
-      } else if (!decodedPath.endsWith(".html")) {
-        const base = decodedPath.replace(/\/+$/, "");
-        if (!base) return match;
-
-        const directoryIndex = base.slice(1) + "/index.html";
-        const htmlFile = base.slice(1) + ".html";
-
-        if (availableHtmlFiles.has(directoryIndex)) {
-          canonical = pathname.replace(/\/+$/, "") + "/";
-        } else if (availableHtmlFiles.has(htmlFile)) {
-          canonical = pathname.replace(/\/+$/, "") + ".html";
-        }
-      }
-
-      return canonical === pathname
-        ? match
-        : "href=" + quote + canonical + suffix + quote;
-    }
-  );
+function encodePath(value) {
+  return value.split("/").map(segment => segment ? encodeURIComponent(segment) : "").join("/");
 }
 
 function escapeXml(value) {
@@ -129,25 +85,25 @@ function escapeXml(value) {
 }
 
 function setCanonical(html, canonicalUrl) {
-  const tag = `<link rel="canonical" href="${canonicalUrl}">`;
-  let updated = html.replace(
+  const tag = '<link rel="canonical" href="' + canonicalUrl + '">';
+  const withoutOld = html.replace(
     /<link\b[^>]*\brel\s*=\s*["']canonical["'][^>]*>\s*/gi,
     ""
   );
 
-  if (!/<\/head\s*>/i.test(updated)) return null;
-  return updated.replace(/<\/head\s*>/i, `  ${tag}\n</head>`);
+  if (!/<\/head\s*>/i.test(withoutOld)) return null;
+  return withoutOld.replace(/<\/head\s*>/i, "  " + tag + "\n</head>");
 }
 
 function setNoIndex(html) {
   const tag = '<meta name="robots" content="noindex,follow">';
-  let updated = html.replace(
+  const withoutOld = html.replace(
     /<meta\b[^>]*\bname\s*=\s*["']robots["'][^>]*>\s*/gi,
     ""
   );
 
-  if (!/<\/head\s*>/i.test(updated)) return null;
-  return updated.replace(/<\/head\s*>/i, `  ${tag}\n</head>`);
+  if (!/<\/head\s*>/i.test(withoutOld)) return null;
+  return withoutOld.replace(/<\/head\s*>/i, "  " + tag + "\n</head>");
 }
 
 const trackedFiles = getTrackedFiles();
@@ -156,9 +112,7 @@ const files = getHtmlFiles(ROOT_DIR).filter(file => {
   const relative = toPosix(path.relative(ROOT_DIR, file));
   return trackedFiles.has(relative);
 });
-const availableHtmlFiles = new Set(
-  files.map(file => toPosix(path.relative(ROOT_DIR, file)))
-);
+
 const sitemapUrls = [];
 let canonicalized = 0;
 let noindexed = 0;
@@ -167,11 +121,10 @@ let skipped = 0;
 for (const file of files) {
   const relative = toPosix(path.relative(ROOT_DIR, file));
   const originalHtml = fs.readFileSync(file, "utf8");
-  let html = normalizeInternalLinks(originalHtml, availableHtmlFiles);
 
   if (isExcluded(relative)) {
-    const withoutCanonical = html.replace(
-      /<link rel="canonical" href="[^"]+">\n?/g,
+    const withoutCanonical = originalHtml.replace(
+      /<link\b[^>]*\brel\s*=\s*["']canonical["'][^>]*>\s*/gi,
       ""
     );
     const updated = setNoIndex(withoutCanonical);
@@ -182,19 +135,18 @@ for (const file of files) {
     continue;
   }
 
-  if (!/<head\b/i.test(html) || !/<\/head\s*>/i.test(html)) {
+  if (!/<head\b/i.test(originalHtml) || !/<\/head\s*>/i.test(originalHtml)) {
     skipped++;
-    console.warn(`Skipped (no complete head): ${relative}`);
+    console.warn("Skipped (no complete head): " + relative);
     continue;
   }
 
-  const pathPart = canonicalPath(relative);
-  const canonicalUrl = BASE_URL + encodePath(pathPart);
-  const updated = setCanonical(html, canonicalUrl);
+  const canonicalUrl = BASE_URL + encodePath(canonicalPath(relative));
+  const updated = setCanonical(originalHtml, canonicalUrl);
 
   if (updated === null) {
     skipped++;
-    console.warn(`Skipped (canonical insertion failed): ${relative}`);
+    console.warn("Skipped (canonical insertion failed): " + relative);
     continue;
   }
 
@@ -207,14 +159,13 @@ for (const file of files) {
 }
 
 const uniqueUrls = [...new Set(sitemapUrls)].sort();
-const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${uniqueUrls.map(url => `  <url>\n    <loc>${escapeXml(url)}</loc>\n  </url>`).join("\n")}
-</urlset>
-`;
+const sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n' +
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  uniqueUrls.map(url => "  <url>\n    <loc>" + escapeXml(url) + "</loc>\n  </url>").join("\n") +
+  "\n</urlset>\n";
 
 fs.writeFileSync(OUTPUT, sitemap, "utf8");
 
-console.log(`SEO files updated: ${canonicalized} canonical tags, ${noindexed} noindex tags.`);
-console.log(`Sitemap generated: ${uniqueUrls.length} unique URLs.`);
-if (skipped) console.warn(`Skipped HTML files: ${skipped}`);
+console.log("SEO files updated: " + canonicalized + " canonical tags, " + noindexed + " noindex tags.");
+console.log("Sitemap generated: " + uniqueUrls.length + " unique URLs.");
+if (skipped) console.warn("Skipped HTML files: " + skipped);
