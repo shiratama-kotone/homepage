@@ -76,6 +76,50 @@ function canonicalPath(relative) {
   return "/" + relative;
 }
 
+function normalizeInternalLinks(html, trackedFiles) {
+  if (!trackedFiles) return html;
+
+  return html.replace(
+    /\bhref\s*=\s*(["'])(\/[^"'<>]*)\1/gi,
+    (match, quote, value) => {
+      const suffixIndex = value.search(/[?#]/);
+      const pathname = suffixIndex === -1 ? value : value.slice(0, suffixIndex);
+      const suffix = suffixIndex === -1 ? "" : value.slice(suffixIndex);
+
+      let decodedPath;
+      try {
+        decodedPath = decodeURIComponent(pathname);
+      } catch {
+        return match;
+      }
+
+      let canonical = pathname;
+
+      if (decodedPath === "/index.html") {
+        canonical = "/";
+      } else if (decodedPath.endsWith("/index.html")) {
+        canonical = pathname.slice(0, pathname.lastIndexOf("/index.html") + 1);
+      } else if (!decodedPath.endsWith(".html")) {
+        const base = decodedPath.replace(/\/+$/, "");
+        if (!base) return match;
+
+        const directoryIndex = base.slice(1) + "/index.html";
+        const htmlFile = base.slice(1) + ".html";
+
+        if (trackedFiles.has(directoryIndex)) {
+          canonical = pathname.replace(/\/+$/, "") + "/";
+        } else if (trackedFiles.has(htmlFile)) {
+          canonical = pathname.replace(/\/+$/, "") + ".html";
+        }
+      }
+
+      return canonical === pathname
+        ? match
+        : "href=" + quote + canonical + suffix + quote;
+    }
+  );
+}
+
 function escapeXml(value) {
   return value
     .replace(/&/g, "&amp;")
@@ -120,7 +164,8 @@ let skipped = 0;
 
 for (const file of files) {
   const relative = toPosix(path.relative(ROOT_DIR, file));
-  let html = fs.readFileSync(file, "utf8");
+  const originalHtml = fs.readFileSync(file, "utf8");
+  let html = normalizeInternalLinks(originalHtml, trackedFiles);
 
   if (isExcluded(relative)) {
     const withoutCanonical = html.replace(
@@ -128,7 +173,7 @@ for (const file of files) {
       ""
     );
     const updated = setNoIndex(withoutCanonical);
-    if (updated !== null && updated !== html) {
+    if (updated !== null && updated !== originalHtml) {
       fs.writeFileSync(file, updated, "utf8");
       noindexed++;
     }
@@ -151,7 +196,7 @@ for (const file of files) {
     continue;
   }
 
-  if (updated !== html) {
+  if (updated !== originalHtml) {
     fs.writeFileSync(file, updated, "utf8");
     canonicalized++;
   }
