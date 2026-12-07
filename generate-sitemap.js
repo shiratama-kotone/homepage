@@ -38,7 +38,8 @@ function getTrackedFiles() {
     return new Set(
       execFileSync("git", ["ls-files"], {
         cwd: ROOT_DIR,
-        encoding: "utf8"
+        encoding: "utf8",
+        stdio: ["ignore", "pipe", "ignore"]
       }).split("\n").filter(Boolean)
     );
   } catch {
@@ -76,9 +77,7 @@ function canonicalPath(relative) {
   return "/" + relative;
 }
 
-function normalizeInternalLinks(html, trackedFiles) {
-  if (!trackedFiles) return html;
-
+function normalizeInternalLinks(html, availableHtmlFiles) {
   return html.replace(
     /\bhref\s*=\s*(["'])(\/[^"'<>]*)\1/gi,
     (match, quote, value) => {
@@ -106,9 +105,9 @@ function normalizeInternalLinks(html, trackedFiles) {
         const directoryIndex = base.slice(1) + "/index.html";
         const htmlFile = base.slice(1) + ".html";
 
-        if (trackedFiles.has(directoryIndex)) {
+        if (availableHtmlFiles.has(directoryIndex)) {
           canonical = pathname.replace(/\/+$/, "") + "/";
-        } else if (trackedFiles.has(htmlFile)) {
+        } else if (availableHtmlFiles.has(htmlFile)) {
           canonical = pathname.replace(/\/+$/, "") + ".html";
         }
       }
@@ -157,6 +156,9 @@ const files = getHtmlFiles(ROOT_DIR).filter(file => {
   const relative = toPosix(path.relative(ROOT_DIR, file));
   return trackedFiles.has(relative);
 });
+const availableHtmlFiles = new Set(
+  files.map(file => toPosix(path.relative(ROOT_DIR, file)))
+);
 const sitemapUrls = [];
 let canonicalized = 0;
 let noindexed = 0;
@@ -165,7 +167,7 @@ let skipped = 0;
 for (const file of files) {
   const relative = toPosix(path.relative(ROOT_DIR, file));
   const originalHtml = fs.readFileSync(file, "utf8");
-  let html = normalizeInternalLinks(originalHtml, trackedFiles);
+  let html = normalizeInternalLinks(originalHtml, availableHtmlFiles);
 
   if (isExcluded(relative)) {
     const withoutCanonical = html.replace(
