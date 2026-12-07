@@ -1,3 +1,9 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+[build]
+  command = "node generate-sitemap.js"
+  publish = "."
+
 [[redirects]]
   from = "/style/*"
   to = "/style/:splat"
