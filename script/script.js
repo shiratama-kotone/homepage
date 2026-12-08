@@ -15,6 +15,7 @@ document.getElementById("footer").innerHTML = `
       <li><a href="/links/">リンク集</a></li>
       <li><a href="/wiki/">Wiki</a></li>
       <li><a href="/contact/">お問い合わせ</a></li>
+      <li><a href="/opinion/">意見・感想</a></li>
     </ul>
   </section>
 
