@@ -10,5 +10,6 @@
   {"title":"CHUNITHMレート計算","desc":"CHUNITHMのレートを計算する","category":"chunithm","url":"/tools/chunithm/rating.html"},
   {"title":"CHUNITHM単曲レート計算","desc":"CHUNITHMの単曲レートを計算する","category":"chunithm","url":"/tools/chunithm/single-track.html"},
   {"title":"画像変換","desc":"画像ファイルの形式を変換する","category":"解析","url":"/tools/program/img-convert.html"},
-  {"title":"ニコニコ動画20周年カウントダウン","desc":"ニコニコ動画20周年までのカウントダウン・20周年からのカウントアップ","category":"SNS","url":"/tools/sns/niconico-20th.html"}
+  {"title":"ニコニコ動画20周年カウントダウン","desc":"ニコニコ動画20周年までのカウントダウン・20周年からのカウントアップ","category":"SNS","url":"/tools/sns/niconico-20th.html"},
+  {"title":"端末情報チェッカー","desc":"IPアドレス・バッテリー・OS・ブラウザ・画面・ネットワーク情報を確認","category":"解析","url":"/tools/useful/device-info.html"}
 ]

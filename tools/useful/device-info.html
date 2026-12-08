@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="アクセス中の端末・ブラウザ・画面・ネットワーク・バッテリーなど、ブラウザから取得できる情報を確認できます。">
+<link rel="canonical" href="https://homepage.shiratama-kotone.jp/tools/useful/device-info.html">
+<title>端末情報チェッカー</title>
+<link rel="stylesheet" href="/style/style.css">
+<link rel="icon" href="/assets/favicon.ico">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XGM94MF3RY');
+</script>
+<style>
+.device-wrap{max-width:900px;margin:0 auto}
+.device-note{padding:13px 15px;border:1px solid var(--border);border-radius:12px;background:var(--bg);font-size:.92rem;line-height:1.7}
+.device-actions{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.device-actions button{padding:10px 15px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text);cursor:pointer}
+.device-section{margin:20px 0}
+.device-section h2{font-size:1.15rem;margin-bottom:9px}
+.device-card{border:1px solid var(--border);border-radius:12px;overflow:hidden;background:var(--card)}
+.device-row{display:grid;grid-template-columns:minmax(125px, .8fr) minmax(0,1.6fr);gap:12px;padding:11px 13px;border-bottom:1px solid var(--border);align-items:start}
+.device-row:last-child{border-bottom:0}
+.device-label{color:var(--muted);font-size:.92rem}
+.device-value{overflow-wrap:anywhere;word-break:break-word;font-weight:500}
+.device-value.pending{color:var(--muted);font-weight:400}
+.device-status{font-size:.85rem;color:var(--muted);margin-top:8px}
+.device-battery{height:10px;background:var(--bg);border-radius:20px;overflow:hidden;margin-top:7px;border:1px solid var(--border)}
+.device-battery span{display:block;height:100%;width:0;background:var(--link);transition:width .2s}
+@media(max-width:520px){.device-row{grid-template-columns:1fr;gap:3px;padding:10px 12px}.device-actions button{flex:1 1 auto}}
+</style>
+</head>
+<body>
+<div id="header"></div>
+<main class="content device-wrap">
+<h1>端末情報チェッカー</h1>
+<p class="tool-back" style="margin:0 0 14px"><a href="/tools/index.html">← ツール一覧に戻る</a></p>
+<p>このページにアクセスしている端末・ブラウザの情報を確認できるよ。</p>
+<div class="device-note">
+<strong>プライバシーについて</strong><br>
+端末情報はこのページ内で取得して表示し、サーバーには保存しないよ。グローバルIPアドレスの確認には ipify のAPIへ問い合わせるため、その通信先にはIPアドレスが伝わるよ。位置情報・カメラ・マイクなどの許可を勝手に求めることはないよ。取得できる項目はブラウザによって異なるよ。
+</div>
+<div class="device-actions">
+<button type="button" id="device-refresh">情報を再取得</button>
+<button type="button" id="device-copy">表示中の情報をコピー</button>
+</div>
+<p class="device-status" id="device-updated" aria-live="polite">情報を取得中...</p>
+<div id="device-info" aria-live="polite">
+<section class="device-section"><h2>読み込み中</h2><div class="device-card"><div class="device-row"><span class="device-label">状態</span><span class="device-value pending">情報を取得しています...</span></div></div></section>
+</div>
+</main>
+<div id="footer"></div>
+<script src="/script/script.js"></script>
+<script src="/script/tools/device-info.js"></script>
+</body>
+</html>
