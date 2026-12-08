@@ -39,11 +39,55 @@ function getTitle(html: string) {
   return match?.[1].replace(/<[^>]*>/g, "").trim() || SITE_NAME;
 }
 
-function getDescription(html: string) {
+function decodeHtmlText(value: string) {
+  return value
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'")
+    .replace(/&lt;/gi, "<")
+    .replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, code) => String.fromCodePoint(parseInt(code, 16)));
+}
+
+function extractParagraphDescription(html: string) {
+  // Ignore navigation and non-content elements before looking for paragraphs.
+  let content = html
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<(script|style|noscript|nav|header|footer|table)\b[^>]*>[\s\S]*?<\/\1>/gi, "");
+
+  const paragraphs = [...content.matchAll(/<p\b([^>]*)>([\s\S]*?)<\/p>/gi)];
+  const candidates = paragraphs
+    .filter(([, attrs]) => !/class=["'][^"']*(?:date|updated|wiki-info)[^"']*["']/i.test(attrs))
+    .map(([, , body]) => decodeHtmlText(body
+      .replace(/<br\s*\/?\s*>/gi, " ")
+      .replace(/<[^>]*>/g, " "))
+      .replace(/[\s\u3000]+/g, " ")
+      .trim())
+    .filter(text => text.length >= 8)
+    .filter(text => !text.includes("ツール一覧に戻る"))
+    .filter(text => !/^(?:作詞|作曲|編曲|譜面作成|歌|絵)：/.test(text));
+
+  const description = candidates[0];
+  if (!description) return "";
+  const chars = Array.from(description);
+  return chars.length > 160 ? `${chars.slice(0, 157).join("")}...` : description;
+}
+
+function getDescription(html: string, pathname: string) {
   const match = html.match(
     /<meta\s+[^>]*name=["']description["'][^>]*content=["']([^"']*)["']/i
   );
-  return match?.[1] || DEFAULT_DESCRIPTION;
+  const existing = match?.[1]?.trim() || "";
+  if (existing && !existing.includes("ここにページの内容")) return existing;
+
+  // Keep the homepage shared description and require tool pages to be written manually.
+  if (pathname === "/" || pathname === "/index.html" || pathname.startsWith("/tools/")) {
+    return DEFAULT_DESCRIPTION;
+  }
+
+  return extractParagraphDescription(html) || DEFAULT_DESCRIPTION;
 }
 
 function setMeta(html: string, key: string, value: string, attr: string) {
@@ -69,7 +113,7 @@ export default async function handler(request: Request, context: any) {
   html = normalizeInternalLinks(html, requestUrl.href);
 
   const title = getTitle(html);
-  const description = getDescription(html);
+  const description = getDescription(html, requestUrl.pathname);
   const canonicalUrl = new URL(requestUrl.href);
   canonicalUrl.pathname = canonicalizePath(canonicalUrl.pathname);
   canonicalUrl.search = "";
