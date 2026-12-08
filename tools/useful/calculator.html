@@ -21,22 +21,28 @@
 #calc-expression{font-family:"Noto Sans Math",sans-serif;font-size:1.05rem;color:var(--muted);min-height:1.6em;overflow-wrap:anywhere;text-align:right}
 #calc-result{font-family:"Noto Sans Math",sans-serif;font-size:2rem;font-weight:700;text-align:right;overflow-wrap:anywhere;min-height:1.4em}
 .calc-history-item{font-family:"Noto Sans Math",sans-serif}
-.calc-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.calc-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}
 .calc-toolbar button,.calc-key{border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);padding:12px 8px;font-size:1rem;cursor:pointer;min-height:48px}
-.calc-toolbar button{flex:1 1 0;min-width:0;width:auto}
-.calc-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.calc-toolbar button{width:100%;min-width:0}
+.calc-toolbar #calc-copy{grid-column:1/-1}
+.calc-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .calc-grid .calc-key{width:100%;min-width:0;box-sizing:border-box;display:flex;align-items:center;justify-content:center;white-space:nowrap}
 .calc-key{font-size:1.08rem}
-.calc-key:active,.calc-toolbar button:active{filter:brightness(.92)}
+.calc-key:active,.calc-toolbar button:active,.calc-toggle:active{filter:brightness(.92)}
 .calc-key.operator{background:var(--bg);font-weight:700}
 .calc-key.action{color:var(--link)}
 .calc-key.equals{background:var(--link);color:white;font-weight:700}
+.calc-toggle{width:100%;margin:12px 0 8px;padding:12px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);font-weight:700;cursor:pointer}
+.calc-scientific{display:none;margin-top:8px;padding:12px;border:1px solid var(--border);border-radius:12px;background:var(--bg)}
+.calc-scientific[data-open="true"]{display:block}
+.calc-scientific .calc-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+.calc-scientific-title{margin:0 0 10px;font-size:1rem}
 .calc-options{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0}
 .calc-options label{display:flex;align-items:center;gap:6px;white-space:nowrap}
 #calc-history{margin-top:18px}
 .calc-history-item{padding:10px 12px;border:1px solid var(--border);border-radius:9px;margin:8px 0;background:var(--card);cursor:pointer;overflow-wrap:anywhere}
 .calc-history-item small{display:block;color:var(--muted)}
-@media(max-width:480px){.calc-grid{gap:6px}.calc-key{padding:8px 2px;font-size:.92rem;min-height:46px}.calc-screen{padding:12px}#calc-result{font-size:1.7rem}.calc-toolbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.calc-toolbar #calc-copy{grid-column:1/-1;width:100%}.calc-options{gap:10px 14px}}
+@media(max-width:480px){.calc-grid{gap:6px}.calc-key{padding:8px 2px;font-size:.95rem;min-height:48px}.calc-screen{padding:12px}#calc-result{font-size:1.7rem}.calc-toolbar{gap:6px}.calc-options{gap:10px 14px}.calc-scientific{padding:9px}}
 </style>
 </head>
 <body>
@@ -46,11 +52,6 @@
 <p class="tool-back" style="margin: 0 0 14px;"><a href="/tools/index.html">← ツール一覧に戻る</a></p>
 
 <p>四則演算から三角関数・対数・階乗まで計算できる電卓だよ。</p>
-<div class="calc-options">
-<label><input type="radio" name="angle" value="DEG" checked> DEG</label>
-<label><input type="radio" name="angle" value="RAD"> RAD</label>
-<label><input type="checkbox" id="calc-inverse"> 逆三角関数</label>
-</div>
 <section class="calc-screen" aria-live="polite">
 <div id="calc-expression"> </div>
 <div id="calc-result">0</div>
@@ -62,53 +63,71 @@
 <button type="button" id="calc-memory-sub">M−</button>
 <button type="button" id="calc-copy">結果をコピー</button>
 </div>
-<div class="calc-grid" id="calc-keys">
-<button class="calc-key action" data-insert="(">(</button>
-<button class="calc-key action" data-insert=")">)</button>
-<button class="calc-key action" data-insert="^2">x²</button>
-<button class="calc-key action" data-insert="^">xʸ</button>
-<button class="calc-key action" data-action="backspace">⌫</button>
-
-<button class="calc-key action" data-func="sin">sin</button>
-<button class="calc-key action" data-func="cos">cos</button>
-<button class="calc-key action" data-func="tan">tan</button>
-<button class="calc-key action" data-func="sqrt">√</button>
-<button class="calc-key action" data-action="clear">AC</button>
-
-<button class="calc-key action" data-func="asin">sin⁻¹</button>
-<button class="calc-key action" data-func="acos">cos⁻¹</button>
-<button class="calc-key action" data-func="atan">tan⁻¹</button>
-<button class="calc-key action" data-insert="π">π</button>
-<button class="calc-key operator" data-insert="÷">÷</button>
-
-<button class="calc-key action" data-func="log">log</button>
-<button class="calc-key action" data-func="ln">ln</button>
-<button class="calc-key action" data-func="abs">|x|</button>
-<button class="calc-key action" data-insert="e">e</button>
-<button class="calc-key operator" data-insert="×">×</button>
-
-<button class="calc-key" data-insert="7">7</button>
-<button class="calc-key" data-insert="8">8</button>
-<button class="calc-key" data-insert="9">9</button>
-<button class="calc-key action" data-insert="!">n!</button>
-<button class="calc-key operator" data-insert="−">−</button>
-
-<button class="calc-key" data-insert="4">4</button>
-<button class="calc-key" data-insert="5">5</button>
-<button class="calc-key" data-insert="6">6</button>
-<button class="calc-key action" data-insert="%">%</button>
-<button class="calc-key operator" data-insert="+">+</button>
-
-<button class="calc-key" data-insert="1">1</button>
-<button class="calc-key" data-insert="2">2</button>
-<button class="calc-key" data-insert="3">3</button>
-<button class="calc-key action" data-insert=",">,</button>
-<button class="calc-key equals" data-action="equals">=</button>
-
-<button class="calc-key" data-insert="0" style="grid-column:span 2">0</button>
-<button class="calc-key" data-insert=".">.</button>
-<button class="calc-key action" data-insert="Ans">Ans</button>
-<button class="calc-key action" data-insert="×10^">×10ⁿ</button>
+<div id="calc-keys">
+  <div class="calc-grid">
+    <button class="calc-key action" data-action="clear">AC</button>
+    <button class="calc-key action" data-action="backspace">⌫</button>
+    <button class="calc-key action" data-insert="%">%</button>
+    <button class="calc-key operator" data-insert="÷">÷</button>
+    <button class="calc-key" data-insert="7">7</button>
+    <button class="calc-key" data-insert="8">8</button>
+    <button class="calc-key" data-insert="9">9</button>
+    <button class="calc-key operator" data-insert="×">×</button>
+    <button class="calc-key" data-insert="4">4</button>
+    <button class="calc-key" data-insert="5">5</button>
+    <button class="calc-key" data-insert="6">6</button>
+    <button class="calc-key operator" data-insert="−">−</button>
+    <button class="calc-key" data-insert="1">1</button>
+    <button class="calc-key" data-insert="2">2</button>
+    <button class="calc-key" data-insert="3">3</button>
+    <button class="calc-key operator" data-insert="+">+</button>
+    <button class="calc-key action" data-insert="(">(</button>
+    <button class="calc-key" data-insert="0" style="grid-column:span 2">0</button>
+    <button class="calc-key" data-insert=".">.</button>
+    <button class="calc-key action" data-insert=")">)</button>
+    <button class="calc-key equals" data-action="equals" style="grid-column:span 4">=</button>
+  </div>
+  <button type="button" class="calc-toggle" id="calc-scientific-toggle" aria-expanded="false" aria-controls="calc-scientific">関数電卓を表示　＋</button>
+  <section class="calc-scientific" id="calc-scientific" data-open="false">
+    <h2 class="calc-scientific-title">関数・定数・高度な計算</h2>
+    <div class="calc-options">
+      <label><input type="radio" name="angle" value="DEG" checked> DEG</label>
+      <label><input type="radio" name="angle" value="RAD"> RAD</label>
+      <label><input type="checkbox" id="calc-inverse"> 逆三角関数</label>
+    </div>
+    <div class="calc-grid">
+      <button class="calc-key action" data-insert="^2">x²</button>
+      <button class="calc-key action" data-insert="^3">x³</button>
+      <button class="calc-key action" data-insert="^">xʸ</button>
+      <button class="calc-key action" data-func="sqrt">√</button>
+      <button class="calc-key action" data-func="cbrt">∛</button>
+      <button class="calc-key action" data-insert="!">n!</button>
+      <button class="calc-key action" data-insert="^-1">1/x</button>
+      <button class="calc-key action" data-func="exp">eˣ</button>
+      <button class="calc-key action" data-func="tenpow">10ˣ</button>
+      <button class="calc-key action" data-func="sin">sin</button>
+      <button class="calc-key action" data-func="cos">cos</button>
+      <button class="calc-key action" data-func="tan">tan</button>
+      <button class="calc-key action" data-insert="π">π</button>
+      <button class="calc-key action" data-func="asin">sin⁻¹</button>
+      <button class="calc-key action" data-func="acos">cos⁻¹</button>
+      <button class="calc-key action" data-func="atan">tan⁻¹</button>
+      <button class="calc-key action" data-insert="e">e</button>
+      <button class="calc-key action" data-func="log">log</button>
+      <button class="calc-key action" data-func="ln">ln</button>
+      <button class="calc-key action" data-func="abs">|x|</button>
+      <button class="calc-key action" data-func="floor">floor</button>
+      <button class="calc-key action" data-func="ceil">ceil</button>
+      <button class="calc-key action" data-func="round">round</button>
+      <button class="calc-key action" data-func="min">min</button>
+      <button class="calc-key action" data-func="max">max</button>
+      <button class="calc-key action" data-func="log2">log₂</button>
+      <button class="calc-key action" data-func="root">root</button>
+      <button class="calc-key action" data-insert="Ans">Ans</button>
+      <button class="calc-key action" data-insert=",">,</button>
+      <button class="calc-key action" data-insert="×10^">×10ⁿ</button>
+    </div>
+  </section>
 </div>
 <section id="calc-history">
 <h2>計算履歴</h2>
