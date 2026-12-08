@@ -199,7 +199,7 @@
     current.addEventListener("open", () => {
       reconnectDelay = 2000;
       stopFallbackPolling();
-      liveStatus.textContent = "リアルタイム接続中";
+      liveStatus.hidden = true;
       loadOpinions();
     });
 
@@ -213,6 +213,7 @@
     current.addEventListener("close", () => {
       if (socket === current) socket = null;
       liveStatus.textContent = "再接続中（自動更新あり）";
+      liveStatus.hidden = false;
       startFallbackPolling();
       scheduleReconnect();
     });
