@@ -9,6 +9,8 @@
   const nameInput = document.getElementById("opinion-name");
   const contentInput = document.getElementById("opinion-content");
   const submitButton = document.getElementById("opinion-submit");
+  const refreshButton = document.getElementById("opinion-refresh");
+  const liveStatus = document.getElementById("opinion-connection-status");
 
   const savedName = localStorage.getItem("site-opinion-name");
   nameInput.value = savedName || "匿名";
@@ -82,7 +84,7 @@
         localStorage.setItem("site-opinion-name", name);
         nameInput.value = name;
         replyContent.value = "";
-        message.textContent = "返信したよ。";
+        message.textContent = "返信できたよ。";
         await loadOpinions();
         container.hidden = true;
       } catch (error) {
@@ -131,6 +133,7 @@
   async function loadOpinions() {
     if (loading) return;
     loading = true;
+    if (refreshButton) refreshButton.disabled = true;
     try {
       const { opinions, replies } = await api("/opinions");
       if (!opinions.length) {
@@ -158,8 +161,82 @@
       count.textContent = "読み込みに失敗しました";
     } finally {
       loading = false;
+      if (refreshButton) refreshButton.disabled = false;
     }
   }
+
+  let socket = null;
+  let reconnectTimer = null;
+  let fallbackTimer = null;
+  let reconnectDelay = 2000;
+
+  function startFallbackPolling() {
+    if (fallbackTimer || document.visibilityState !== "visible") return;
+    fallbackTimer = window.setInterval(loadOpinions, 60000);
+  }
+
+  function stopFallbackPolling() {
+    if (fallbackTimer) window.clearInterval(fallbackTimer);
+    fallbackTimer = null;
+  }
+
+  function scheduleReconnect() {
+    if (reconnectTimer || document.visibilityState !== "visible") return;
+    reconnectTimer = window.setTimeout(() => {
+      reconnectTimer = null;
+      connectLive();
+    }, reconnectDelay);
+    reconnectDelay = Math.min(reconnectDelay * 2, 60000);
+  }
+
+  function connectLive() {
+    if (document.visibilityState !== "visible" || socket) return;
+    const wsProtocol = location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${wsProtocol}//homepage-api.shiratama-kotone.workers.dev/api/live`;
+    const current = new WebSocket(wsUrl);
+    socket = current;
+
+    current.addEventListener("open", () => {
+      reconnectDelay = 2000;
+      stopFallbackPolling();
+      liveStatus.textContent = "リアルタイム接続中";
+      loadOpinions();
+    });
+
+    current.addEventListener("message", event => {
+      try {
+        const message = JSON.parse(event.data);
+        if (message.type === "refresh") loadOpinions();
+      } catch {}
+    });
+
+    current.addEventListener("close", () => {
+      if (socket === current) socket = null;
+      liveStatus.textContent = "再接続中（自動更新あり）";
+      startFallbackPolling();
+      scheduleReconnect();
+    });
+
+    current.addEventListener("error", () => current.close());
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "hidden") {
+      if (reconnectTimer) window.clearTimeout(reconnectTimer);
+      reconnectTimer = null;
+      stopFallbackPolling();
+      if (socket) {
+        const current = socket;
+        socket = null;
+        current.close(1000, "Page hidden");
+      }
+    } else {
+      loadOpinions();
+      connectLive();
+    }
+  });
+
+  if (refreshButton) refreshButton.addEventListener("click", loadOpinions);
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
@@ -188,5 +265,5 @@
   });
 
   loadOpinions();
-  window.setInterval(loadOpinions, 20000);
+  connectLive();
 })();

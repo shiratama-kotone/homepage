@@ -40,6 +40,9 @@
 .opinion-status{min-height:1.5em;color:var(--muted);font-size:.9rem}
 .opinion-empty{padding:24px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:12px}
 .opinion-count{font-size:.9rem;color:var(--muted)}
+.opinion-list-tools{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:8px 0 12px}
+.opinion-connection-status{font-size:.82rem;color:var(--muted)}
+.opinion-refresh{padding:6px 12px;font-size:.86rem}
 .opinion-rules{font-size:.86rem;color:var(--muted);margin:.5rem 0 0}
 @media(max-width:520px){.opinion-replies{margin-left:6px;padding-left:9px}.opinion-item{padding:12px}}
 </style>
@@ -66,7 +69,10 @@
 
   <section aria-labelledby="opinion-list-title">
     <h2 id="opinion-list-title">みんなの意見</h2>
-    <p class="opinion-count" id="opinion-count">読み込み中...</p>
+    <div class="opinion-list-tools">
+      <p class="opinion-count" id="opinion-count">読み込み中...</p>
+      <div><span class="opinion-connection-status" id="opinion-connection-status">接続中...</span> <button class="opinion-refresh" id="opinion-refresh" type="button">再読み込み</button></div>
+    </div>
     <div class="opinion-list" id="opinion-list" aria-live="polite">
       <div class="opinion-empty">投稿を読み込んでいます...</div>
     </div>
