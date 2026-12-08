@@ -155,3 +155,15 @@
 .wiki-result h2{margin:0 0 .4rem}
 .wiki-result p{margin:0 0 .5rem}
 .wiki-result small{color:var(--muted)}
+
+@media (max-width: 48rem) {
+  .infobox th,
+  .infobox td {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .infobox th:not([colspan]) {
+    width: 30%;
+  }
+}

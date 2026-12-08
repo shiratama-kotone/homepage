@@ -31,6 +31,20 @@ iframe {
   border: 1px solid #ccc;
   background: white;
 }
+
+@media (max-width: 600px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+    height: auto;
+  }
+
+  .editor textarea,
+  .editor iframe {
+    box-sizing: border-box;
+    min-height: 280px;
+    height: 42vh;
+  }
+}
 </style>
 </head>
 <!-- Google tag (gtag.js) -->
