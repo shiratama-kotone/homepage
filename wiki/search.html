@@ -46,7 +46,7 @@ queryLabel.textContent=query?"検索ワード: "+query:"検索ワードを入力
 document.getElementById("wiki-search").addEventListener("submit",function(event){
 event.preventDefault();
 var nextQuery=input.value.trim();
-if(nextQuery) location.href="/wiki/search.html?q="+encodeURIComponent(nextQuery);
+if(nextQuery) location.href="/wiki/search?q="+encodeURIComponent(nextQuery);
 });
 function normalize(value){
 return String(value==null?"":value).normalize("NFKC").toLocaleLowerCase("ja").replace(/[\s\u3000]+/g,"");
