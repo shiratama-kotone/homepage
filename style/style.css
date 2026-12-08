@@ -1,11 +1,13 @@
 @font-face {
   font-family: "M PLUS 1p Regular";
   src: url("/assets/MPLUS1p-Regular.ttf") format("truetype");
+  font-display: swap;
 }
 
 @font-face {
   font-family: "M PLUS 1p Medium";
   src: url("/assets/MPLUS1p-Medium.ttf") format("truetype");
+  font-display: swap;
 }
 
 :root {
