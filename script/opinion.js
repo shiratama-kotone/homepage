@@ -200,6 +200,7 @@
       reconnectDelay = 2000;
       stopFallbackPolling();
       liveStatus.hidden = true;
+      liveStatus.style.setProperty("display", "none", "important");
       loadOpinions();
     });
 
@@ -214,6 +215,7 @@
       if (socket === current) socket = null;
       liveStatus.textContent = "再接続中（自動更新あり）";
       liveStatus.hidden = false;
+      liveStatus.style.removeProperty("display");
       startFallbackPolling();
       scheduleReconnect();
     });
