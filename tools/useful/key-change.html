@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>音楽キー変更</title>
+<link rel="stylesheet" href="/style/style.css">
+<link rel="stylesheet" href="/style/tools.css">
+<link rel="icon" href="/assets/favicon.ico">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script>
+<script>
+window.dataLayer = window.dataLayer || [];
+function gtag(){dataLayer.push(arguments);}
+gtag('js', new Date());
+gtag('config', 'G-XGM94MF3RY');
+</script>
+<style>
+.key-wrap{max-width:760px;margin:0 auto}
+.key-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:18px 0}
+.key-upload{display:block;padding:24px 16px;border:2px dashed var(--link);border-radius:12px;text-align:center;cursor:pointer}
+.key-upload input{display:block;width:100%;margin-top:12px}
+.key-file{margin-top:10px;overflow-wrap:anywhere;color:var(--muted);font-size:.92rem}
+.key-control{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;margin:18px 0}
+.key-control button{min-height:48px;font-size:1.2rem}
+#key-value{font-size:2rem;font-weight:700;text-align:center;min-width:90px}
+#key-slider{width:100%;margin:12px 0}
+.key-buttons{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.key-buttons button{flex:1 1 130px;min-height:44px}
+.key-meta{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:16px}
+.key-meta div{padding:12px;background:var(--bg);border-radius:9px;min-width:0}
+.key-meta strong{display:block;font-size:1.1rem;overflow-wrap:anywhere}
+.key-muted{color:var(--muted);font-size:.9rem;line-height:1.7}
+#key-progress{width:100%;margin:12px 0}
+#key-seek{width:100%}
+[hidden]{display:none!important}
+@media(max-width:480px){.key-card{padding:14px}.key-meta{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div id="header"></div>
+<main class="content key-wrap">
+<h1>音楽キー変更</h1>
+<p class="tool-back" style="margin:0 0 14px;"><a href="/tools/index.html">← ツール一覧に戻る</a></p>
+<p>音声ファイルの音程を半音単位で変更するよ。曲の再生速度は基本的にそのまま！</p>
+<section class="key-card">
+<label class="key-upload">
+<strong>音声ファイルを選択</strong>
+<span class="key-muted">MP3・WAV・M4A・AAC・OGG・FLAC など</span>
+<input id="key-file" type="file" accept="audio/*">
+</label>
+<div id="key-file-name" class="key-file">ファイルが選択されていません</div>
+<div class="key-meta">
+<div><span class="key-muted">曲の長さ</span><strong id="key-duration">--:--</strong></div>
+<div><span class="key-muted">変更後のキー</span><strong id="key-note">原曲のまま</strong></div>
+</div>
+</section>
+<section class="key-card">
+<h2>キー変更</h2>
+<div class="key-control">
+<button type="button" id="key-down" disabled aria-label="半音下げる">−</button>
+<div id="key-value">±0</div>
+<button type="button" id="key-up" disabled aria-label="半音上げる">＋</button>
+</div>
+<input id="key-slider" type="range" min="-12" max="12" step="1" value="0" disabled>
+<div class="key-muted">−12半音（1オクターブ下）〜 ＋12半音（1オクターブ上）</div>
+<div class="key-buttons"><button type="button" id="key-reset" disabled>元に戻す</button></div>
+</section>
+<section class="key-card">
+<h2>試聴</h2>
+<div class="key-buttons">
+<button type="button" id="key-play" disabled>▶ 再生</button>
+<button type="button" id="key-pause" disabled>⏸ 一時停止</button>
+<button type="button" id="key-stop" disabled>■ 停止</button>
+</div>
+<div class="key-seek" style="margin-top:16px;">
+<div style="display:flex;justify-content:space-between;gap:8px;"><span id="key-current">0:00</span><span id="key-total">0:00</span></div>
+<input id="key-seek" type="range" min="0" max="1000" value="0" step="1" disabled>
+</div>
+<p class="key-muted">キー変更は再生中にも反映されるよ。端末やブラウザによっては、最初の再生まで少し時間がかかることがあるよ。</p>
+</section>
+<section class="key-card">
+<h2>音声を書き出す</h2>
+<p class="key-muted">アップロードしたファイルと同じ拡張子で保存するよ。形式別のエンコーダーを必要なときだけ読み込むよ。AAC/M4A/MP4はブラウザのAACエンコード対応が必要だよ。音声データはブラウザ内で処理するよ。</p>
+<div class="key-buttons"><button type="button" id="key-export" disabled>元の拡張子で書き出す</button></div>
+<progress id="key-progress" max="100" value="0" aria-label="処理の進捗" hidden></progress>
+<p id="key-status" class="key-muted" role="status" aria-live="polite"></p>
+<a id="key-download" hidden download="key-changed.wav">変換した音声をダウンロード</a>
+</section>
+<section class="key-card">
+<h2>注意</h2>
+<p class="key-muted">音声の読み込み・加工・形式変換はブラウザ内で行い、音声ファイルをサーバーへ送信しない設計だよ。大きなファイルはメモリを多く使うため、長時間の音源では動作が重くなる場合があるよ。書き出し後の音質や対応コーデックは元の形式によって異なるよ。</p>
+</section>
+</main>
+<div id="footer"></div>
+<script src="/script/script.js"></script>
+<script type="module" src="/script/tools/key-change.js?v=3"></script>
+</body>
+</html>

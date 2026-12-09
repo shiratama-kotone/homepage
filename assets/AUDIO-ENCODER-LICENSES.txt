@@ -1,0 +1,42 @@
+音楽キー変更ツールで使用する音声エンコーダー
+
+このページは、必要になった形式のエンコーダーだけを jsDelivr CDN から読み込みます。
+音声ファイル自体はブラウザ内で処理し、サーバーへ送信しません。
+
+使用パッケージとライセンス
+
+- @audio/encode-mp3 2.0.1
+  MIT、LGPL-2.0-or-later、Apache-2.0
+  https://www.npmjs.com/package/@audio/encode-mp3
+  https://github.com/audiojs/encode
+
+- @audio/encode-ogg 1.3.1
+  MIT（wasm-media-encoders を含む）
+  https://www.npmjs.com/package/@audio/encode-ogg
+  https://github.com/audiojs/encode
+
+- @audio/encode-flac 1.4.3
+  MIT、BSD-3-Clause（libFLAC）
+  https://www.npmjs.com/package/@audio/encode-flac
+  https://github.com/audiojs/encode
+
+- @audio/encode-opus 1.3.2
+  MIT、BSD-3-Clause（libopus）
+  https://www.npmjs.com/package/@audio/encode-opus
+  https://github.com/audiojs/encode
+
+- @audio/encode-webm 1.3.1
+  MIT（@audio/encode-opus に依存）
+  https://www.npmjs.com/package/@audio/encode-webm
+  https://github.com/audiojs/encode
+
+- @audio/encode-mp4 1.2.1 の mux サブモジュール
+  MIT
+  https://www.npmjs.com/package/@audio/encode-mp4
+  https://github.com/audiojs/encode
+
+AAC / M4A / MP4 のエンコードにはブラウザ標準の WebCodecs API を使用します。
+対応していないブラウザでは、これらの形式の書き出しを行いません。
+外部の FFmpeg エンジンは使用しません。
+
+各パッケージに含まれるライセンス本文・著作権表示は、上記配布元の各パッケージを参照してください。

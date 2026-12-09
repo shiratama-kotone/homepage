@@ -1,15 +1,86 @@
 [
-  {"title":"HTMLソースビューア","desc":"サイトのHTMLを取得して表示","category":"解析","url":"/tools/program/html-source.html"},
-  {"title":"HTML試しツール","desc":"HTMLを書いて試す","category":"解析","url":"/tools/program/html-test.html"},
-  {"title":"TJA画像化ツール(使用不可)","desc":"TJAを画像化する","category":"太鼓の達人","url":"/tools/taiko-no-tatsujin/tja-img.html"},
-  {"title":"ページのスクリーンショット取得","desc":"いろいろなページのスクリーンショットを取得","category":"解析","url":"/tools/program/page-screenshot.html"},
-  {"title":"迷路ジェネレーター","desc":"迷路を作る","category":"便利","url":"/tools/useful/maze-gen.html"},
-  {"title":"高機能電卓","desc":"四則演算・三角関数・対数・階乗などに対応","category":"便利","url":"/tools/useful/calculator.html"},
-  {"title":"BMI計算","desc":"身長と体重からBMIを計算","category":"健康","url":"/tools/health/bmi.html"},
-  {"title":"midi再生","desc":"midiを再生する","category":"便利","url":"/tools/useful/midi-play.html"},
-  {"title":"CHUNITHMレート計算","desc":"CHUNITHMのレートを計算する","category":"chunithm","url":"/tools/chunithm/rating.html"},
-  {"title":"CHUNITHM単曲レート計算","desc":"CHUNITHMの単曲レートを計算する","category":"chunithm","url":"/tools/chunithm/single-track.html"},
-  {"title":"画像変換","desc":"画像ファイルの形式を変換する","category":"解析","url":"/tools/program/img-convert.html"},
-  {"title":"ニコニコ動画20周年カウントダウン","desc":"ニコニコ動画20周年までのカウントダウン・20周年からのカウントアップ","category":"SNS","url":"/tools/sns/niconico-20th.html"},
-  {"title":"端末情報チェッカー","desc":"IPアドレス・バッテリー・OS・ブラウザ・画面・ネットワーク情報を確認","category":"解析","url":"/tools/useful/device-info.html"}
+  {
+    "title": "HTMLソースビューア",
+    "desc": "サイトのHTMLを取得して表示",
+    "category": "解析",
+    "url": "/tools/program/html-source.html"
+  },
+  {
+    "title": "HTML試しツール",
+    "desc": "HTMLを書いて試す",
+    "category": "解析",
+    "url": "/tools/program/html-test.html"
+  },
+  {
+    "title": "TJA画像化ツール(使用不可)",
+    "desc": "TJAを画像化する",
+    "category": "太鼓の達人",
+    "url": "/tools/taiko-no-tatsujin/tja-img.html"
+  },
+  {
+    "title": "ページのスクリーンショット取得",
+    "desc": "いろいろなページのスクリーンショットを取得",
+    "category": "解析",
+    "url": "/tools/program/page-screenshot.html"
+  },
+  {
+    "title": "迷路ジェネレーター",
+    "desc": "迷路を作る",
+    "category": "便利",
+    "url": "/tools/useful/maze-gen.html"
+  },
+  {
+    "title": "高機能電卓",
+    "desc": "四則演算・三角関数・対数・階乗などに対応",
+    "category": "便利",
+    "url": "/tools/useful/calculator.html"
+  },
+  {
+    "title": "BMI計算",
+    "desc": "身長と体重からBMIを計算",
+    "category": "健康",
+    "url": "/tools/health/bmi.html"
+  },
+  {
+    "title": "midi再生",
+    "desc": "midiを再生する",
+    "category": "便利",
+    "url": "/tools/useful/midi-play.html"
+  },
+  {
+    "title": "CHUNITHMレート計算",
+    "desc": "CHUNITHMのレートを計算する",
+    "category": "chunithm",
+    "url": "/tools/chunithm/rating.html"
+  },
+  {
+    "title": "CHUNITHM単曲レート計算",
+    "desc": "CHUNITHMの単曲レートを計算する",
+    "category": "chunithm",
+    "url": "/tools/chunithm/single-track.html"
+  },
+  {
+    "title": "画像変換",
+    "desc": "画像ファイルの形式を変換する",
+    "category": "解析",
+    "url": "/tools/program/img-convert.html"
+  },
+  {
+    "title": "ニコニコ動画20周年カウントダウン",
+    "desc": "ニコニコ動画20周年までのカウントダウン・20周年からのカウントアップ",
+    "category": "SNS",
+    "url": "/tools/sns/niconico-20th.html"
+  },
+  {
+    "title": "音楽キー変更",
+    "desc": "音声ファイルのキーを半音単位で変更・試聴・元の拡張子で書き出し",
+    "category": "音楽",
+    "url": "/tools/useful/key-change.html"
+  },
+  {
+    "title": "端末情報チェッカー",
+    "desc": "IPアドレス・バッテリー・OS・ブラウザ・画面・ネットワーク情報を確認",
+    "category": "解析",
+    "url": "/tools/useful/device-info.html"
+  }
 ]
