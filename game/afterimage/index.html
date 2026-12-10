@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#09070c">
+<meta name="description" content="壊れた記録を集め、残されたものに触れる退廃的な放置クリッカーゲーム。">
+<title>残響収集 | クリッカーゲーム</title>
+<link rel="stylesheet" href="/style/style.css">
+<link rel="stylesheet" href="/game/afterimage/style.css">
+<link rel="icon" href="/assets/favicon.ico">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XGM94MF3RY');</script>
+</head>
+<body id="afterimage-body">
+<div id="header"></div>
+<main class="content afterimage">
+  <header class="intro">
+    <p class="eyebrow">A GAME ABOUT WHAT REMAINS</p>
+    <h1>残響収集</h1>
+    <p class="subtitle">忘れたふりをしたものが、まだここにいる。</p>
+  </header>
+  <section class="meters">
+    <div><small>手元の欠片</small><strong id="fragments">0</strong></div>
+    <div><small>これまで集めた数</small><strong id="lifetime">0</strong></div>
+    <div><small>毎秒こぼれる欠片</small><strong id="persec">0 / 秒</strong></div>
+  </section>
+  <section class="core-panel">
+    <div class="statusline"><span id="chapter">記録 00</span><span id="mood">静寂</span></div>
+    <div class="visual" id="visual"><div class="halo"></div><div class="core" id="core">　</div><span class="noise n1">░</span><span class="noise n2">▒</span><span class="noise n3">·</span></div>
+    <p class="prompt" id="prompt">画面の奥に、何かが残っている。</p>
+    <button id="collect" class="collect" type="button"><span>欠片を拾う</span><small>CLICK / TAP</small></button>
+    <p class="power">一度に拾える数 <b id="clickpower">1</b></p>
+    <p class="quote" id="quote">「ここにいたことだけ、覚えている。」</p>
+  </section>
+  <section class="boost-panel panel">
+    <div class="panelhead"><div><small>TEMPORARY DISTORTION</small><h2>一時的な歪み</h2></div><span id="booststate">待機中</span></div>
+    <p class="boost-intro">どちらも一時的に効率を変える。残るものは、同じではない。</p>
+    <div class="boost-grid">
+      <article class="boost-card chemical">
+        <div class="boost-symbol">Rx</div>
+        <div class="boost-copy"><span class="boost-kicker">REACTION / FICTIONAL</span><h3>投与</h3><p>架空の反応を起こし、短時間だけ欠片の生成を大きく増幅する。繰り返すほど、終了後の効率低下が深くなる。</p><div class="boost-meta" id="drugmeta">未使用 · 効率への影響なし</div></div>
+        <button id="drugBoost" type="button">反応を起こす</button>
+      </article>
+      <article class="boost-card cut">
+        <div class="boost-symbol">▱</div>
+        <div class="boost-copy"><span class="boost-kicker">CUT THE STATIC</span><h3>切る</h3><p>画面にまとわりつくノイズを切り離す。短時間だけ効率が上がり、終了後はゆっくり元の状態へ近づく。</p><div class="boost-meta" id="cutmeta">未使用 · 回復状態</div></div>
+        <button id="cutBoost" type="button">ノイズを切る</button>
+      </article>
+    </div>
+    <div class="boost-status"><div><span>現在の増幅</span><b id="boostmult">×1.00</b></div><div><span>基礎効率の状態</span><b id="efficiency">100%</b></div><div><span>次の変化まで</span><b id="boosttimer">--</b></div></div>
+    <p class="boost-warning">※「投与」は現実の薬物を再現しない架空のゲーム効果です。効率への影響はゲーム内だけの演出です。</p>
+  </section>
+  <section class="columns">
+    <div class="panel">
+      <div class="panelhead"><div><small>THINGS THAT REMAIN</small><h2>残されたもの</h2></div><span id="owned">0 個</span></div>
+      <div id="shop" class="shop"></div>
+    </div>
+    <div class="panel">
+      <div class="panelhead"><div><small>FRAGMENTS OF MEMORY</small><h2>記録の断片</h2></div><span id="upgradecount">0 / 0</span></div>
+      <div id="upgrades" class="upgrades"></div>
+    </div>
+  </section>
+  <section class="panel log-panel">
+    <div class="panelhead"><div><small>THE THINGS YOU DIDN'T SAY</small><h2>未送信の記録</h2></div><span>LOG</span></div>
+    <div id="log" class="log"></div>
+  </section>
+  <footer class="gamefoot"><span>進行状況はこのブラウザに自動保存されるよ。</span><button id="reset" type="button">記録を初期化</button></footer>
+</main>
+<div id="footer"></div>
+<script src="/script/script.js"></script>
+<script src="/game/afterimage/game.js"></script>
+</body>
+</html>

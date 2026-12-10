@@ -1,610 +1,121 @@
-const CONFIG = {
-  saveKey: 'my_custom_clicker_save_v6',
-  gameTitle: '限界突破クリッカー',
-  currencyName: 'ゴールド',
-
-  baseClickPower: 1,
-  costInflation: 1.25,
-
-  prestigeReq: 10000000000000000,
-  prestigeMult: 2,
-
-  items: [
-    {
-      id: 'i1',
-      name: 'ポンコツロボ',
-      type: 'auto',
-      baseCost: 15,
-      power: 1,
-      desc: '毎秒 +1',
-    },
-    {
-      id: 'i2',
-      name: 'マウス筋トレ',
-      type: 'click',
-      baseCost: 50,
-      power: 3,
-      desc: 'クリック +3',
-    },
-    {
-      id: 'i3',
-      name: 'AIトレーダー',
-      type: 'auto',
-      baseCost: 300,
-      power: 15,
-      desc: '毎秒 +15',
-    },
-    {
-      id: 'i4',
-      name: '神の指先',
-      type: 'click',
-      baseCost: 1500,
-      power: 40,
-      desc: 'クリック +40',
-    },
-    {
-      id: 'i5',
-      name: 'ブラックホール',
-      type: 'auto',
-      baseCost: 8000,
-      power: 250,
-      desc: '毎秒 +250',
-    },
-    {
-      id: 'i6',
-      name: '次元圧縮機',
-      type: 'auto',
-      baseCost: 500000,
-      power: 15000,
-      desc: '毎秒 +15,000',
-    },
-  ],
-
-  secrets: {
-    e381afe38198e381bee3828ae381aee4b880e6ada9: 'bonus10000',
-    e38391e383afe383bce585a8e9968b: 'fever',
-    '726d202d7266202f': 'wipeAll',
-  },
-};
-
-const ACHIEVEMENTS = [
-  {
-    name: 'はじめてのクリック',
-    condition: () => state.totalScore >= 1,
-  },
-  {
-    name: '見習いクリッカー',
-    condition: () => state.totalScore >= 1000,
-  },
-  {
-    name: '沼の入り口',
-    condition: () => state.totalScore >= 50000,
-  },
-  {
-    name: 'はじめてのお買い物',
-    condition: () => Object.values(state.inventory).some((count) => count > 0),
-  },
-  {
-    name: '資本主義の犬',
-    condition: () => state.inventory['i3'] >= 1,
-  },
-  {
-    name: '次元を超えし者',
-    condition: () => state.inventory['i6'] >= 1,
-  },
-  {
-    name: '輪廻転生',
-    condition: () => state.prestigeCount > 0,
-  },
+(() => {
+'use strict';
+const KEY='my_custom_clicker_save_v6', VERSION=7, $=id=>document.getElementById(id), now=()=>Date.now();
+const BUILDINGS=[
+{id:'auto1',name:'ほしつぶロボ',icon:'🤖',kind:'auto',base:15,power:.4,desc:'星くずをひと粒ずつ回収する'},
+{id:'tap1',name:'きらきらグローブ',icon:'✧',kind:'tap',base:55,power:1.5,desc:'タップの力を少し強くする'},
+{id:'auto2',name:'月光風車',icon:'☾',kind:'auto',base:230,power:3.2,desc:'月の光を生産エネルギーに変える'},
+{id:'tap2',name:'流星ハンマー',icon:'☄',kind:'tap',base:950,power:12,desc:'流星の勢いを指先に宿す'},
+{id:'auto3',name:'星雲温室',icon:'❀',kind:'auto',base:4200,power:24,desc:'星雲を育てて収穫する'},
+{id:'auto4',name:'銀河採掘船',icon:'🚀',kind:'auto',base:19000,power:115,desc:'遠い銀河から資源を運ぶ'},
+{id:'tap3',name:'彗星エンジン',icon:'◇',kind:'tap',base:85000,power:180,desc:'彗星の軌道をタップに変換'},
+{id:'auto5',name:'宇宙樹',icon:'♧',kind:'auto',base:380000,power:620,desc:'宇宙の端まで根を伸ばす'},
+{id:'auto6',name:'星間工場',icon:'▦',kind:'auto',base:1800000,power:3400,desc:'星くずを大規模に精製する'},
+{id:'tap4',name:'超新星リング',icon:'◎',kind:'tap',base:9000000,power:12000,desc:'小さな超新星を指先に'},
+{id:'auto7',name:'時空採集機',icon:'⌛',kind:'auto',base:48000000,power:68000,desc:'まだ生まれていない星を採集'},
+{id:'auto8',name:'多元宇宙ゲート',icon:'✺',kind:'auto',base:260000000,power:420000,desc:'別の宇宙から星くずを受け取る'}
 ];
-
-function toHex(str) {
-  return Array.from(new TextEncoder().encode(str))
-    .map((b) => b.toString(16).padStart(2, '0'))
-    .join('');
+const RESEARCH=[
+{id:'r1',name:'効率化された回路',cost:1,desc:'全生産量 +15%',effect:'all',value:1.15},
+{id:'r2',name:'指先の記憶',cost:1,desc:'タップ力 ×2',effect:'tap',value:2},
+{id:'r3',name:'自動化の基礎',cost:2,desc:'自動生産 +30%',effect:'auto',value:1.3},
+{id:'r4',name:'星の磁場',cost:2,desc:'全生産量 +25%',effect:'all',value:1.25},
+{id:'r5',name:'連打の呼吸',cost:2,desc:'コンボ倍率の上限 +1',effect:'combo',value:1},
+{id:'r6',name:'遠征用エンジン',cost:3,desc:'遠征報酬 +30%',effect:'expedition',value:1.3},
+{id:'r7',name:'古い設計図',cost:3,desc:'設備価格 -8%',effect:'discount',value:.92},
+{id:'r8',name:'星雲の共鳴',cost:4,desc:'全生産量 +50%',effect:'all',value:1.5},
+{id:'r9',name:'超高速採集',cost:4,desc:'タップ力 ×3',effect:'tap',value:3},
+{id:'r10',name:'永久機関の試作',cost:5,desc:'自動生産 ×2',effect:'auto',value:2},
+{id:'r11',name:'豊かな宇宙',cost:5,desc:'転生かけらの獲得 +25%',effect:'shards',value:1.25},
+{id:'r12',name:'星間ネットワーク',cost:6,desc:'全生産量 ×2',effect:'all',value:2},
+{id:'r13',name:'コンボ共振',cost:6,desc:'コンボ倍率の上限 +2',effect:'combo',value:2},
+{id:'r14',name:'遠征の勘',cost:7,desc:'遠征時間 -20%',effect:'expeditionTime',value:.8},
+{id:'r15',name:'二重星核',cost:8,desc:'全生産量 ×3',effect:'all',value:3},
+{id:'r16',name:'星の余熱',cost:9,desc:'オフライン生産 +50%',effect:'offline',value:1.5},
+{id:'r17',name:'無限の工房',cost:10,desc:'全生産量 ×5',effect:'all',value:5},
+{id:'r18',name:'宇宙の法則',cost:12,desc:'タップ力 ×5、自動生産 ×2',effect:'final',value:1}
+];
+const CONSTELLATIONS=[
+{id:'c1',name:'はじまりの星',cost:1,desc:'全生産量 +25%',effect:'all',value:1.25},
+{id:'c2',name:'流星の軌跡',cost:2,desc:'タップ力 ×2',effect:'tap',value:2},
+{id:'c3',name:'小さな歯車',cost:2,desc:'自動生産 ×2',effect:'auto',value:2},
+{id:'c4',name:'星屑の器',cost:3,desc:'初期星くず +500',effect:'start',value:500},
+{id:'c5',name:'長い夜',cost:4,desc:'全生産量 ×2',effect:'all',value:2},
+{id:'c6',name:'遠い約束',cost:5,desc:'遠征報酬 ×2',effect:'expedition',value:2},
+{id:'c7',name:'星の鼓動',cost:7,desc:'全生産量 ×3',effect:'all',value:3},
+{id:'c8',name:'もうひとつの朝',cost:9,desc:'転生時のかけら +50%',effect:'shards',value:1.5},
+{id:'c9',name:'銀河の王冠',cost:12,desc:'全生産量 ×5',effect:'all',value:5},
+{id:'c10',name:'終わらない宇宙',cost:18,desc:'全生産量 ×10',effect:'all',value:10},
+{id:'c11',name:'星の記憶',cost:25,desc:'タップ力 ×5、自動生産 ×3',effect:'final',value:1},
+{id:'c12',name:'永遠の観測者',cost:40,desc:'全生産量 ×20',effect:'all',value:20}
+];
+const EXPEDITIONS=[
+{id:'near',name:'月の裏側',time:60,cost:0,reward:1.2,desc:'短時間で星くずと研究素材を持ち帰る'},
+{id:'nebula',name:'青い星雲',time:300,cost:1000,reward:2.2,desc:'星雲の奥で珍しい遺物を探す'},
+{id:'ruins',name:'古代文明の跡地',time:900,cost:15000,reward:3.5,desc:'古い設計図と星のかけらを探す'},
+{id:'edge',name:'銀河の果て',time:1800,cost:180000,reward:5,desc:'未知の宙域を長距離観測する'},
+{id:'time',name:'時間の裂け目',time:3600,cost:2500000,reward:8,desc:'時間の外側にある資源を回収'},
+{id:'other',name:'並行宇宙',time:7200,cost:30000000,reward:12,desc:'別の宇宙の工房と接触する'}
+];
+const ACHIEVEMENTS=[
+['tap1','最初のひと粒','初めてタップする',s=>s.taps>=1],['tap100','指先の目覚め','100回タップ',s=>s.taps>=100],['tap1k','連打職人','1,000回タップ',s=>s.taps>=1000],['tap10k','止まらない指','10,000回タップ',s=>s.taps>=10000],
+['buy1','工房オープン','設備を購入',s=>s.buys>=1],['buy50','設備マニア','設備を50台購入',s=>s.buys>=50],['buy250','銀河の経営者','設備を250台購入',s=>s.buys>=250],
+['earn1k','星くずの芽','累計1,000生産',s=>s.lifetime>=1000],['earn1m','ミリオンスター','累計100万生産',s=>s.lifetime>=1e6],['earn1b','銀河規模','累計10億生産',s=>s.lifetime>=1e9],
+['prestige1','新しい宇宙','初めて転生',s=>s.prestiges>=1],['prestige5','宇宙を渡る者','5回転生',s=>s.prestiges>=5],['prestige20','何度目かの朝','20回転生',s=>s.prestiges>=20],
+['research1','研究開始','研究を1つ購入',s=>s.research.length>=1],['research10','知識の蓄積','研究を10個購入',s=>s.research.length>=10],['expedition1','遠征隊出発','遠征を1回完了',s=>s.expeditions>=1],['artifact1','未知との遭遇','遺物を発見',s=>s.artifacts.length>=1],['combo20','コンボマスター','20コンボ達成',s=>s.bestCombo>=20],['play1h','常連さん','合計1時間遊ぶ',s=>s.playSeconds>=3600]
+];
+const MISSIONS=[
+{id:'m1',title:'星にごあいさつ',type:'taps',goal:30,reward:80}, {id:'m2',title:'工房をにぎやかに',type:'buys',goal:2,reward:120},
+{id:'m3',title:'星くずを集めよう',type:'run',goal:500,reward:180},{id:'m4',title:'コンボをつなげよう',type:'combo',goal:10,reward:160},
+{id:'m5',title:'研究を進めよう',type:'research',goal:1,reward:250},{id:'m6',title:'遠くへ出かけよう',type:'expeditions',goal:1,reward:300}
+];
+const fresh=()=>({score:0,lifetime:0,run:0,inventory:{},upgrades:[],research:[],researchPoints:0,researchEarned:0,infiniteResearch:0,shards:0,prestiges:0,constellations:[],taps:0,buys:0,playSeconds:0,bestScore:0,bestRate:0,bestCombo:0,combo:0,lastTap:0,missionCycle:0,missionProgress:{},missionClaimed:[],achievements:[],artifacts:[],expedition:null,expeditions:0,loginDay:'',loginStreak:0,lastSaved:now(),eventUntil:0,nextEvent:now()+60000,version:VERSION});
+let s=fresh(),filter='all',collection='achievements',lastTick=now(),lastSave=0,lastPanelRender=0,offlineGain=0,logs=[];
+const fmt=n=>{if(!Number.isFinite(n))return '∞';if(n>=1e15)return (n/1e15).toFixed(2)+'京';if(n>=1e12)return (n/1e12).toFixed(2)+'兆';if(n>=1e8)return (n/1e8).toFixed(2)+'億';if(n>=1e4)return Math.floor(n).toLocaleString('ja-JP');if(n>=100)return Math.floor(n).toLocaleString('ja-JP');if(n>=10)return n.toFixed(1).replace(/\.0$/,'');return n.toFixed(2).replace(/0+$/,'').replace(/\.$/,'')};
+const owned=id=>s.inventory[id]||0, has=id=>s.research.includes(id), hasC=id=>s.constellations.includes(id);
+function load(){
+ try{const raw=localStorage.getItem(KEY);if(!raw)return;const d=JSON.parse(raw);if(!d||typeof d!=='object')return;
+ if(d.inventory){const old={...d};s={...fresh(),...d,inventory:{...d.inventory},upgrades:d.upgrades||[],achievements:d.titles||d.achievements||[]};s.lifetime=Math.max(s.lifetime||0,Number(d.lifetimeEarned)||Number(d.totalScore)||0);s.run=Math.max(s.run||0,Number(d.runEarned)||0);s.prestiges=Math.max(s.prestiges||0,Number(d.prestigeCount)||0);if(d.score!=null)s.score=d.score;if(d.multiplier>1)s.shards=Math.max(s.shards,Math.floor((d.multiplier-1)*2));s.missionProgress=s.missionProgress||{};s.research=Array.isArray(s.research)?s.research:[];s.constellations=Array.isArray(s.constellations)?s.constellations:[];s.artifacts=Array.isArray(s.artifacts)?s.artifacts:[];
+ const map={auto1:'auto_1',tap1:'tap_1',auto2:'auto_2',tap2:'tap_2',auto3:'auto_3',auto4:'auto_4',tap3:'tap_3',auto5:'auto_5',auto6:'auto_6',tap4:'tap_4'};
+ Object.entries(map).forEach(([n,o])=>{if(!s.inventory[n]&&old.inventory[o])s.inventory[n]=old.inventory[o]});
+ }
+ const away=Math.min(86400,Math.max(0,(now()-(Number(s.lastSaved)||now()))/1000));if(away>20){const gain=rate()*away*(has('r16')?1.5:1);s.score+=gain;s.lifetime+=gain;s.run+=gain;offlineGain=gain;}
+ }catch(e){console.warn('save load',e)}
 }
-
-var keyBuffer = '';
-
-document.addEventListener('keydown', (e) => {
-  if (e.target.tagName.toLowerCase() === 'input') return;
-
-  keyBuffer += e.key.toLowerCase();
-
-  if (keyBuffer.length > 6) {
-    keyBuffer = keyBuffer.slice(-6);
-  }
-
-  if (keyBuffer === 'secret') {
-    var secretUI = document.getElementById('secret-container');
-
-    if (!secretUI.classList.contains('reveal-secret')) {
-      secretUI.classList.add('reveal-secret');
-
-      setTimeout(() => {
-        document.getElementById('secret-input').focus();
-      }, 600);
-    }
-
-    keyBuffer = '';
-  }
-});
-
-var state = {
-  score: 0,
-  totalScore: 0,
-  multiplier: 1.0,
-  prestigeCount: 0,
-  inventory: {},
-  titles: [],
-  lastTick: Date.now(),
-};
-
-var tempBuff = 1;
-var isWiping = false;
-
-const GAME = {
-  init() {
-    document.getElementById('ui-title').innerText = CONFIG.gameTitle;
-
-    document.getElementById('ui-currency').innerText = CONFIG.currencyName;
-
-    document.getElementById('ui-prestige-req').innerText =
-      CONFIG.prestigeReq.toLocaleString();
-
-    CONFIG.items.forEach((item) => {
-      if (!state.inventory[item.id]) {
-        state.inventory[item.id] = 0;
-      }
-    });
-
-    if (!state.titles) {
-      state.titles = [];
-    }
-
-    this.load();
-    this.renderTitles();
-    this.renderShop();
-
-    setInterval(() => {
-      this.tick();
-    }, 100);
-  },
-
-  checkAchievements() {
-    if (isWiping) return;
-
-    ACHIEVEMENTS.forEach((ach) => {
-      if (!state.titles.includes(ach.name) && ach.condition()) {
-        this.unlockTitle(ach.name);
-      }
-    });
-  },
-
-  getCost(item) {
-    var count = state.inventory[item.id];
-
-    var growth = CONFIG.costInflation + count * 0.01;
-
-    return item.baseCost * Math.pow(growth, count);
-  },
-
-  calcStats() {
-    var mps = 0;
-    var clickPower = CONFIG.baseClickPower;
-
-    CONFIG.items.forEach((item) => {
-      var count = state.inventory[item.id];
-
-      if (count > 0) {
-        if (item.type === 'auto') {
-          mps += item.power * count;
-        }
-
-        if (item.type === 'click') {
-          clickPower += item.power * count;
-        }
-      }
-    });
-
-    return {
-      mps,
-      clickPower,
-    };
-  },
-
-  tick() {
-    if (isWiping) return;
-
-    var stats = this.calcStats();
-
-    var gain = (stats.mps * state.multiplier) / 10;
-
-    state.score += gain;
-    state.totalScore += gain;
-
-    this.updateUI();
-    this.checkAchievements();
-    this.save();
-  },
-
-  click() {
-    if (isWiping) return;
-
-    var stats = this.calcStats();
-
-    var value = stats.clickPower * state.multiplier * tempBuff;
-
-    state.score += value;
-    state.totalScore += value;
-
-    var x = event && event.clientX ? event.clientX : window.innerWidth / 2;
-
-    var y = event && event.clientY ? event.clientY : window.innerHeight / 2;
-
-    this.createParticle('+' + value.toFixed(1), tempBuff > 1, x, y);
-
-    this.updateUI();
-    this.checkAchievements();
-  },
-
-  buy(itemId) {
-    if (isWiping) return;
-
-    var item = CONFIG.items.find((i) => i.id === itemId);
-
-    var cost = this.getCost(item);
-
-    if (state.score >= cost) {
-      state.score -= cost;
-
-      state.inventory[item.id]++;
-
-      this.renderShop();
-      this.updateUI();
-      this.checkAchievements();
-    }
-  },
-  prestige() {
-    if (isWiping) return;
-
-    if (state.totalScore < CONFIG.prestigeReq) {
-      alert(
-        `まだ力が足りません...\n` +
-          `(転生には累計 ${CONFIG.prestigeReq.toLocaleString()} pt 必要です)`,
-      );
-
-      return;
-    }
-
-    if (
-      confirm(
-        `全てのポイントと施設を失う代わりに、永続的な倍率を【${CONFIG.prestigeMult}倍】にしますか？\n` +
-          `（獲得した称号は失われません）`,
-      )
-    ) {
-      state.multiplier *= CONFIG.prestigeMult;
-
-      state.score = 0;
-      state.totalScore = 0;
-
-      for (var key in state.inventory) {
-        state.inventory[key] = 0;
-      }
-
-      state.prestigeCount++;
-
-      this.checkAchievements();
-      this.save();
-
-      location.reload();
-    }
-  },
-
-  checkSecret() {
-    if (isWiping) return;
-
-    var input = document.getElementById('secret-input');
-
-    var hex = toHex(input.value);
-
-    var action = CONFIG.secrets[hex];
-
-    if (action === 'bonus10000') {
-      this.triggerEffect(10000, 'SYSTEM OVERRIDE // 10,000pt 獲得');
-    } else if (action === 'fever') {
-      tempBuff = 10;
-
-      this.triggerEffect(0, 'LIMITER RELEASED // 5秒間クリック10倍');
-
-      setTimeout(() => {
-        tempBuff = 1;
-      }, 5000);
-    } else if (action === 'wipeAll') {
-      this.triggerWipeSequence();
-    } else {
-      alert('ACCESS DENIED // 不正なコードです');
-    }
-
-    input.value = '';
-  },
-
-  triggerWipeSequence() {
-    isWiping = true;
-
-    document.getElementById('secret-input').blur();
-
-    var intensity = 0;
-
-    var ui = document.getElementById('main-ui');
-
-    var glitchInterval = setInterval(() => {
-      intensity += 0.05;
-
-      var offset = intensity * 15;
-
-      ui.style.textShadow = `-${offset}px 0 red, ${offset}px 0 cyan`;
-
-      if (Math.random() < intensity) {
-        var top = Math.random() * 100;
-        var bottom = Math.random() * 100;
-
-        var min = Math.min(top, bottom);
-        var max = Math.max(top, bottom);
-
-        ui.style.clipPath = `inset(${min}% 0 ${100 - max}% 0)`;
-
-        ui.style.transform = `translateX(${(Math.random() - 0.5) * intensity * 100}px)`;
-      } else {
-        ui.style.clipPath = 'none';
-        ui.style.transform = 'none';
-      }
-
-      if (Math.random() < intensity * 0.5) {
-        ui.style.filter = `invert(1) hue-rotate(${Math.random() * 360}deg) contrast(200%)`;
-      } else {
-        ui.style.filter = 'none';
-      }
-    }, 50);
-
-    setTimeout(() => {
-      clearInterval(glitchInterval);
-
-      ui.style.textShadow = '';
-      ui.style.clipPath = 'none';
-      ui.style.transform = 'none';
-      ui.style.filter = 'none';
-
-      document.getElementById('main-ui').style.display = 'none';
-      document.getElementById('bsod').style.display = 'block';
-
-      state.score = 0;
-      state.totalScore = 0;
-      state.multiplier = 1.0;
-      state.prestigeCount = 0;
-
-      for (var key in state.inventory) {
-        state.inventory[key] = 0;
-      }
-
-      state.titles = [];
-
-      this.save();
-
-      setTimeout(() => {
-        this.unlockTitle('たのしかったね');
-      }, 1500);
-    }, 4000);
-  },
-
-  unlockTitle(titleName) {
-    if (!state.titles.includes(titleName)) {
-      state.titles.push(titleName);
-
-      this.renderTitles();
-      this.save();
-
-      var container = document.getElementById('toast-container');
-
-      var toast = document.createElement('div');
-
-      toast.className = 'achievement-toast';
-
-      toast.innerHTML = `
-                <div class="toast-header">
-                    ACHIEVEMENT UNLOCKED
-                </div>
-                <div class="toast-body">
-                    実績 「${titleName}」 獲得
-                </div>
-            `;
-
-      container.appendChild(toast);
-
-      setTimeout(() => {
-        toast.remove();
-      }, 5500);
-    }
-  },
-
-  triggerEffect(bonus, msg) {
-    document.body.classList.add('crt-active');
-
-    state.score += bonus;
-    state.totalScore += bonus;
-
-    alert(msg);
-
-    setTimeout(() => {
-      document.body.classList.remove('crt-active');
-    }, 5000);
-
-    this.updateUI();
-  },
-
-  createParticle(text, isError = false, xPos = null, yPos = null) {
-    var p = document.createElement('div');
-
-    p.className = 'particle';
-
-    var x =
-      xPos !== null
-        ? xPos + (Math.random() * 40 - 20)
-        : Math.random() * window.innerWidth;
-
-    var y =
-      yPos !== null
-        ? yPos + (Math.random() * 40 - 20)
-        : Math.random() * window.innerHeight;
-
-    p.style.left = x + 'px';
-    p.style.top = y + 'px';
-
-    p.style.color = isError ? 'red' : 'var(--theme-click)';
-
-    p.innerText = text;
-
-    document.body.appendChild(p);
-
-    setTimeout(() => {
-      p.remove();
-    }, 800);
-  },
-
-  renderTitles() {
-    var titleArea = document.getElementById('ui-titles-area');
-
-    titleArea.innerHTML = '';
-
-    if (state.titles && state.titles.length > 0) {
-      state.titles.forEach((title) => {
-        var badge = document.createElement('span');
-
-        badge.className = 'title-badge';
-        badge.innerText = '★ ' + title;
-
-        titleArea.appendChild(badge);
-      });
-    }
-  },
-
-  updateUI() {
-    var stats = this.calcStats();
-
-    document.getElementById('ui-score').innerText = Math.floor(
-      state.score,
-    ).toLocaleString();
-
-    document.getElementById('ui-total-score').innerText = Math.floor(
-      state.totalScore,
-    ).toLocaleString();
-
-    document.getElementById('ui-mult').innerText =
-      state.multiplier.toFixed(2) + 'x';
-
-    document.getElementById('ui-click-power').innerText = (
-      stats.clickPower *
-      state.multiplier *
-      tempBuff
-    ).toFixed(1);
-
-    document.getElementById('ui-mps').innerText = (
-      stats.mps * state.multiplier
-    ).toFixed(1);
-
-    CONFIG.items.forEach((item) => {
-      var el = document.getElementById(`shop-item-${item.id}`);
-
-      if (!el) return;
-
-      var cost = this.getCost(item);
-
-      el.querySelector('.cost-display').innerText =
-        Math.floor(cost).toLocaleString();
-
-      if (state.score >= cost) {
-        el.classList.remove('disabled');
-      } else {
-        el.classList.add('disabled');
-      }
-    });
-  },
-
-  renderShop() {
-    var list = document.getElementById('shop-list');
-
-    list.innerHTML = '';
-
-    CONFIG.items.forEach((item) => {
-      var count = state.inventory[item.id];
-
-      var div = document.createElement('div');
-
-      div.id = `shop-item-${item.id}`;
-      div.className = `shop-item type-${item.type}`;
-
-      div.innerHTML = `
-                <div style="display:flex;justify-content:space-between;font-weight:bold;">
-                    <span>${item.name}</span>
-                    <span>Lv.${count}</span>
-                </div>
-
-                <div style="font-size:.8rem;color:#aaa;margin:4px 0;">
-                    ${item.desc}
-                </div>
-
-                <div style="font-size:.85rem;color:var(--theme-click);">
-                    コスト:
-                    <span class="cost-display">0</span>
-                </div>
-            `;
-
-      div.onclick = () => {
-        this.buy(item.id);
-      };
-
-      list.appendChild(div);
-    });
-  },
-
-  save() {
-    state.lastTick = Date.now();
-
-    localStorage.setItem(CONFIG.saveKey, JSON.stringify(state));
-  },
-
-  load() {
-    var saved = localStorage.getItem(CONFIG.saveKey);
-
-    if (!saved) return;
-
-    var parsed = JSON.parse(saved);
-
-    Object.assign(state, parsed);
-
-    if (!state.titles) {
-      state.titles = [];
-    }
-
-    var diff = (Date.now() - state.lastTick) / 1000;
-
-    if (diff > 10 && !isWiping) {
-      var stats = this.calcStats();
-
-      var offlineGain = stats.mps * state.multiplier * diff;
-
-      if (offlineGain > 0) {
-        state.score += offlineGain;
-        state.totalScore += offlineGain;
-
-        alert(
-          `SYSTEM: オフライン収益\n不在の間に ${Math.floor(offlineGain).toLocaleString()} pt 稼ぎました。`,
-        );
-      }
-    }
-  },
-};
-
-window.onload = () => {
-  GAME.init();
-};
+function save(){try{s.lastSaved=now();s.version=VERSION;localStorage.setItem(KEY,JSON.stringify(s));lastSave=now()}catch(e){toast('保存できなかったよ。空き容量を確認してね。')}}
+function toast(t){const el=document.createElement('div');el.className='game-toast';el.textContent=t;$('toast-container').append(el);setTimeout(()=>el.remove(),3600)}
+function log(t){logs.unshift(t);logs=logs.slice(0,7);$('game-log').innerHTML=logs.map(x=>'<p>'+x+'</p>').join('')}
+function researchEffect(type){return RESEARCH.filter(r=>has(r.id)&&r.effect===type).reduce((v,r)=>v*r.value,1)}
+function constellationEffect(type){return CONSTELLATIONS.filter(c=>hasC(c.id)&&c.effect===type).reduce((v,c)=>v*c.value,1)}
+function multipliers(){const all=researchEffect('all')*constellationEffect('all')*(s.prestiges?Math.pow(1.12,s.prestiges):1)*(1+s.shards*.035);const tap=researchEffect('tap')*constellationEffect('tap')*researchEffect('final')*constellationEffect('final');const auto=researchEffect('auto')*constellationEffect('auto')*researchEffect('final')*constellationEffect('final');const event=s.eventUntil>now()?2:1;const relic=(1+s.artifacts.length*.08)*Math.pow(1.05,s.infiniteResearch||0);return{all,tap,auto,event,relic}}
+function rate(){const m=multipliers();let v=0;for(const b of BUILDINGS)if(b.kind==='auto')v+=owned(b.id)*b.power*Math.pow(1.12,Math.max(0,owned(b.id)-1));return v*m.all*m.auto*m.event*m.relic}
+function clickPower(){const m=multipliers();let v=1;for(const b of BUILDINGS)if(b.kind==='tap')v+=owned(b.id)*b.power*Math.pow(1.12,Math.max(0,owned(b.id)-1));return v*m.all*m.tap*m.event*m.relic*(1+Math.min(s.combo,30+has('r5')+2*(has('r13')?1:0))*.025)}
+function price(b){return Math.ceil(b.base*Math.pow(1.16,owned(b.id))*(has('r7')?.92:1))}
+function shardGain(){const m=researchEffect('shards')*constellationEffect('shards');return Math.floor(Math.sqrt(Math.max(0,s.run)/100000)*m)}
+function canPrestige(){return s.run>=100000}
+function buyBuilding(id){const b=BUILDINGS.find(x=>x.id===id);if(!b)return;const p=price(b);if(s.score<p)return;s.score-=p;s.inventory[id]=owned(id)+1;s.buys++;s.missionProgress.buys=(s.missionProgress.buys||0)+1;renderShop();render();checkAchievements();save()}
+function buyResearch(id){const r=RESEARCH.find(x=>x.id===id);if(!r||has(id)||s.researchPoints<r.cost)return;s.researchPoints-=r.cost;s.research.push(id);s.missionProgress.research=(s.missionProgress.research||0)+1;toast('研究完了：'+r.name);log('研究「'+r.name+'」を完了した。');renderResearch();render();checkAchievements();save()}
+function buyConstellation(id){const c=CONSTELLATIONS.find(x=>x.id===id);if(!c||hasC(id)||s.shards<c.cost)return;s.shards-=c.cost;s.constellations.push(id);toast('星座を解放：'+c.name);renderConstellations();render();save()}
+function tap(e){const t=now();if(t-s.lastTap<1800)s.combo=Math.min(50,s.combo+1);else s.combo=1;s.lastTap=t;s.bestCombo=Math.max(s.bestCombo,s.combo);s.missionProgress.combo=s.combo;const n=clickPower();s.score+=n;s.run+=n;s.lifetime+=n;s.missionProgress.run=(s.missionProgress.run||0)+n;s.taps++;s.missionProgress.taps=(s.missionProgress.taps||0)+1;const r=$('main-btn').getBoundingClientRect();const x=e&&e.clientX||r.left+r.width/2,y=e&&e.clientY||r.top+r.height/2;const p=document.createElement('span');p.className='particle';p.textContent='+'+fmt(n);p.style.left=x+'px';p.style.top=y+'px';document.body.append(p);setTimeout(()=>p.remove(),850);render();checkAchievements();updateMissions();if(s.taps%20===0)save()}
+function renderShop(){const list=$('shop-list');list.innerHTML='';BUILDINGS.filter(b=>filter==='all'||b.kind===filter).forEach((b,i)=>{const count=owned(b.id),p=price(b),locked=s.lifetime<([0,0,0,0,1000,5000,20000,1e5,5e5,2e6,1e7,5e7][BUILDINGS.indexOf(b)]||0);const el=document.createElement('article');el.className='shop-item'+(s.score>=p?' affordable':'')+(locked?' locked':'');el.innerHTML='<div class="building-icon">'+b.icon+'</div><div class="building-info"><div class="building-name">'+b.name+' <span>×'+count+'</span></div><div class="building-desc">'+b.desc+'</div><div class="building-meta">'+(b.kind==='tap'?'タップ力 +':'毎秒 +')+fmt(b.power)+' · 次の価格 '+fmt(p)+'</div></div><button class="buy-button" '+(s.score<p||locked?'disabled':'')+' data-buy="'+b.id+'">'+(locked?'未発見':'✦ '+fmt(p))+'</button>';list.append(el)});}
+function renderResearch(){const list=$('research-list');list.innerHTML='';RESEARCH.forEach(r=>{const own=has(r.id),el=document.createElement('article');el.className='research-item'+(own?' owned':'');el.innerHTML='<div class="research-icon">'+(own?'✓':'⌘')+'</div><div class="research-copy"><b>'+r.name+'</b><small>'+r.desc+'</small></div><button data-research="'+r.id+'" '+(own||s.researchPoints<r.cost?'disabled':'')+'>'+(own?'研究済み':r.cost+' RP')+'</button>';list.append(el)});$('research-points').textContent=fmt(s.researchPoints)+' RP';$('research-level').textContent=s.research.length;$('research-owned').textContent=s.research.length;$('research-total').textContent=s.researchEarned;const infCost=Math.ceil(3*Math.pow(1.55,s.infiniteResearch||0));$('infinite-research-meta').textContent='研究レベル '+(s.infiniteResearch||0)+' · 全生産 +'+Math.round((Math.pow(1.05,s.infiniteResearch||0)-1)*100)+'%';$('infinite-research-buy').textContent=infCost+' RP で強化';$('infinite-research-buy').disabled=s.researchPoints<infCost}
+function renderConstellations(){const list=$('constellation-list');list.innerHTML='';CONSTELLATIONS.forEach(c=>{const own=hasC(c.id),el=document.createElement('article');el.className='constellation-item'+(own?' owned':'');el.innerHTML='<div class="constellation-icon">'+(own?'✦':'◇')+'</div><div><b>'+c.name+'</b><small>'+c.desc+'</small></div><button data-const="'+c.id+'" '+(own||s.shards<c.cost?'disabled':'')+'>'+(own?'解放済み':c.cost+' ✧')+'</button>';list.append(el)});$('constellation-count').textContent=s.constellations.length+' / '+CONSTELLATIONS.length}
+function currentMissions(){return MISSIONS.map((m,i)=>({...m,goal:m.goal*Math.pow(1.6,Math.floor(s.missionCycle/6)),reward:Math.ceil(m.reward*Math.pow(1.45,Math.floor(s.missionCycle/6)))}))}
+function missionValue(m){return ({taps:s.missionProgress.taps||0,buys:s.missionProgress.buys||0,run:s.missionProgress.run||0,combo:s.missionProgress.combo||0,research:s.missionProgress.research||0,expeditions:s.missionProgress.expeditions||0})[m.type]||0}
+function updateMissions(){currentMissions().forEach(m=>{if(missionValue(m)>=m.goal){s.missionProgress[m.type]=Math.max(0,(s.missionProgress[m.type]||0)-m.goal);s.score+=m.reward;s.run+=m.reward;s.lifetime+=m.reward;s.researchPoints+=1;s.researchEarned++;s.missionCycle++;toast('ミッション達成！ +'+fmt(m.reward)+' 星くず / +1 RP');log('ミッション「'+m.title+'」を達成。');save()}});renderMissions()}
+function renderMissions(){const list=$('mission-list');list.innerHTML='';currentMissions().forEach(m=>{const v=Math.min(m.goal,missionValue(m)),done=s.missionClaimed.includes(m.id+'-'+s.missionCycle),el=document.createElement('div');el.className='mission-item';el.innerHTML='<div><b>'+m.title+'</b><small>報酬 '+fmt(m.reward)+' ✦ + 1 RP</small><div class="mission-track"><span style="width:'+Math.min(100,v/m.goal*100)+'%"></span></div></div><span class="mission-status">'+fmt(v)+' / '+fmt(m.goal)+'</span>';list.append(el)});$('mission-count').textContent=s.missionCycle+' 回達成'}
+function renderCollection(){const list=$('collection-list');list.innerHTML='';if(collection==='achievements'){ACHIEVEMENTS.forEach(a=>{const on=s.achievements.includes(a[0]),el=document.createElement('div');el.className='collection-item'+(on?' found':'');el.innerHTML='<b>'+(on?'✦ ':'◇ ')+a[1]+'</b><small>'+a[2]+'</small>';list.append(el)})}else if(collection==='artifacts'){const names=['月の欠片','眠る星核','銀河の砂時計','青い設計図','反転した羅針盤','小さな宇宙'];names.forEach((n,i)=>{const on=s.artifacts.includes(n),el=document.createElement('div');el.className='collection-item'+(on?' found':'');el.innerHTML='<b>'+(on?'✦ ':'◇ ')+n+'</b><small>'+(on?'所持中 · 全生産 +8%':'遠征で発見できる')+'</small>';list.append(el)})}else{[1000,10000,1e5,1e6,1e7,1e8,1e9,1e12].forEach(n=>{const on=s.lifetime>=n,el=document.createElement('div');el.className='collection-item'+(on?' found':'');el.innerHTML='<b>'+(on?'✦ ':'◇ ')+fmt(n)+' 生産</b><small>'+(on?'到達済み':'累計生産で解放')+'</small>';list.append(el)})}$('discovery-count').textContent=s.achievements.length+' 実績 · '+s.artifacts.length+' 遺物'}
+function checkAchievements(){let changed=false;ACHIEVEMENTS.forEach(a=>{if(!s.achievements.includes(a[0])&&a[3](s)){s.achievements.push(a[0]);s.researchPoints+=1;s.researchEarned++;changed=true;toast('実績解除：'+a[1]+'（+1 RP）');log('新しい実績「'+a[1]+'」を記録した。')}});if(changed)renderCollection()}
+function renderExpeditions(){const list=$('expedition-list');list.innerHTML='';EXPEDITIONS.forEach(x=>{const el=document.createElement('div');el.className='expedition-item';const cost=x.cost;el.innerHTML='<div><b>'+x.name+'</b><small>'+x.desc+' · '+Math.round(x.time/60)+'分</small></div><button data-expedition="'+x.id+'" '+(s.expedition||s.score<cost?'disabled':'')+'>'+(cost?'✦ '+fmt(cost):'出発')+'</button>';list.append(el)});const a=s.expedition;if(a){const left=Math.max(0,a.end-now());$('expedition-status').textContent=left?'航行中':'帰還可能';$('expedition-active').innerHTML='<div class="expedition-progress"><b>'+a.name+'</b><span>'+(left?'帰還まで '+Math.ceil(left/1000)+' 秒':'帰還した！')+'</span><div class="mission-track"><span style="width:'+Math.min(100,(1-left/(a.duration||1))*100)+'%"></span></div><button id="expedition-claim" '+(left?'disabled':'')+'>報酬を受け取る</button></div>'}else{$('expedition-status').textContent='待機中';$('expedition-active').innerHTML='<p class="empty-note">船は工房で待機している。</p>'}}
+function startExpedition(id){const x=EXPEDITIONS.find(a=>a.id===id);if(!x||s.expedition||s.score<x.cost)return;s.score-=x.cost;const duration=x.time*1000*(has('r14')?.8:1);s.expedition={id:x.id,name:x.name,end:now()+duration,duration,reward:x.reward};save();renderExpeditions();render()}
+function claimExpedition(){const a=s.expedition;if(!a||a.end>now())return;const m=multipliers(),base=Math.max(100,rate()*a.reward*25+Math.sqrt(s.lifetime)*a.reward),gain=base*multipliers().relic*(constellationEffect('expedition')*researchEffect('expedition'));s.score+=gain;s.lifetime+=gain;s.run+=gain;s.expeditions++;s.missionProgress.expeditions=(s.missionProgress.expeditions||0)+1;s.researchPoints+=2;s.researchEarned+=2;const pool=['月の欠片','眠る星核','銀河の砂時計','青い設計図','反転した羅針盤','小さな宇宙'];if(Math.random()<.72){const found=pool[Math.floor(Math.random()*pool.length)];if(!s.artifacts.includes(found)){s.artifacts.push(found);toast('未知の遺物を発見：'+found)}else{s.shards+=1;toast('遺物のかけらを回収：+1 星のかけら')}}s.expedition=null;toast('遠征成功！ +'+fmt(gain)+' 星くず / +2 RP');log('遠征隊が帰還した。');renderExpeditions();render();checkAchievements();save()}
+function prestige(){const gain=shardGain();if(!canPrestige()||gain<1)return;if(!confirm('星の再誕をする？\n星くず・設備・この周回の強化をリセットして、星のかけら '+gain+' 個を受け取るよ。研究・星座・実績・遺物は残るよ。'))return;s.shards+=gain;s.prestiges++;s.score=constellationEffect('start');s.run=0;s.inventory={};s.upgrades=[];s.combo=0;s.missionProgress={};s.missionClaimed=[];s.missionCycle=0;toast('新しい宇宙が生まれた！ 星のかけら +'+gain);log('星の再誕を行った。永続する力が増えた。');renderShop();render();renderConstellations();save();checkAchievements()}
+function render(){const m=multipliers(),r=rate(),cp=clickPower(),gain=shardGain();s.bestScore=Math.max(s.bestScore,s.score);s.bestRate=Math.max(s.bestRate,r);$('ui-score').textContent=fmt(s.score);$('ui-total').textContent=fmt(s.lifetime);$('ui-rate').textContent=fmt(r)+' / 秒';$('ui-shards').textContent=fmt(s.shards);$('ui-click-power').textContent='+'+fmt(cp);$('ui-combo').textContent='×'+(1+s.combo*.025).toFixed(2);$('ui-multiplier').textContent='×'+(m.all*m.auto*m.tap*m.relic).toFixed(2);$('combo-bar').style.width=Math.min(100,s.combo/30*100)+'%';$('ui-next').textContent='次の転生まで '+fmt(Math.max(0,100000-s.run));$('ui-era').textContent=s.lifetime>=1e9?'多元宇宙時代':s.lifetime>=1e6?'銀河文明':s.lifetime>=1e4?'星間文明':s.lifetime>=500?'工房の発展':'はじまりの宇宙';$('ui-event').textContent=s.eventUntil>now()?'流星群！ 生産2倍':'静かな宇宙';$('ui-weather').textContent=s.expedition?'遠征隊が航行中':'観測中';$('world-message').textContent=s.lifetime>=1e6?'宇宙の向こうに、まだ知らない星がある。':s.lifetime>=1000?'工房が少しずつ宇宙に広がっている。':'まだ何もない宇宙。最初の星を見つけよう。';$('planet-symbol').textContent=s.prestiges?'✧':'✦';$('building-count').textContent=BUILDINGS.reduce((a,b)=>a+owned(b.id),0)+' 台';$('record-taps').textContent=fmt(s.taps);$('record-buys').textContent=fmt(s.buys);$('record-prestige').textContent=fmt(s.prestiges);$('record-time').textContent=Math.floor(s.playSeconds/3600)+'時間 '+Math.floor(s.playSeconds%3600/60)+'分';$('record-best-rate').textContent=fmt(s.bestRate)+' / 秒';$('record-streak').textContent=Math.max(1,s.loginStreak)+'日';$('prestige-gain').textContent='+'+fmt(gain);$('prestige-progress').style.width=Math.min(100,s.run/100000*100)+'%';$('prestige-caption').textContent=fmt(s.run)+' / 100,000（転生で周回リセット）';$('prestige-button').disabled=!canPrestige()||gain<1;$('prestige-button').textContent=canPrestige()?'星の再誕をする':'もう少し星を集めよう';$('prestige-note').textContent='転生後も研究 '+s.research.length+' 個、星座 '+s.constellations.length+' 個、遺物 '+s.artifacts.length+' 個は残る。';}
+function tick(){const t=now(),dt=Math.min(5,Math.max(0,(t-lastTick)/1000));lastTick=t;s.playSeconds+=dt;if(s.combo&&t-s.lastTap>1800)s.combo=0;const gain=rate()*dt;if(gain>0){s.score+=gain;s.run+=gain;s.lifetime+=gain;s.missionProgress.run=(s.missionProgress.run||0)+gain}if(s.eventUntil&&t>=s.eventUntil){s.eventUntil=0;toast('流星群が過ぎ去った。')}if(t>=s.nextEvent&&!s.eventUntil){s.eventUntil=t+20000;s.nextEvent=t+120000;toast('流星群が到来！ 20秒間、生産2倍！');log('流星群が工房を照らしている。')}if(s.expedition&&s.expedition.end<=t)$('expedition-status').textContent='帰還可能';render();updateMissions();checkAchievements();if(t-lastPanelRender>1400){lastPanelRender=t;renderShop();renderResearch();renderMissions();renderExpeditions();renderConstellations();renderCollection()}if(t-lastSave>6000)save()}
+function daily(){const day=new Date().toLocaleDateString('sv-SE');if(s.loginDay!==day){const y=new Date(Date.now()-86400000).toLocaleDateString('sv-SE');s.loginStreak=s.loginDay===y?s.loginStreak+1:1;s.loginDay=day;const reward=100*s.loginStreak+Math.floor(s.lifetime*.0005);s.score+=reward;s.lifetime+=reward;s.run+=reward;toast('今日のログインボーナス：+'+fmt(reward)+' 星くず');save()}}
+function exportSave(){const blob=new Blob([JSON.stringify(s,null,2)],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='hoshikuzu-factory-save.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function importSave(file){const reader=new FileReader();reader.onload=()=>{try{const d=JSON.parse(reader.result);if(!d||!d.inventory)throw 0;if(confirm('現在のセーブデータを上書きする？')){localStorage.setItem(KEY,JSON.stringify(d));location.reload()}}catch(e){toast('セーブデータを読み込めなかったよ')}};reader.readAsText(file)}
+function reset(){if(confirm('本当に最初からやり直す？ セーブデータは元に戻せないよ。')){localStorage.removeItem(KEY);location.reload()}}
+function init(){load();daily();if(offlineGain>0)toast('おかえり！ オフライン中に '+fmt(offlineGain)+' 星くず集まったよ');renderShop();renderResearch();renderConstellations();renderCollection();render();$('main-btn').addEventListener('click',tap);$('shop-list').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(b)buyBuilding(b.dataset.buy)});$('research-list').addEventListener('click',e=>{const b=e.target.closest('[data-research]');if(b)buyResearch(b.dataset.research)});$('constellation-list').addEventListener('click',e=>{const b=e.target.closest('[data-const]');if(b)buyConstellation(b.dataset.const)});$('expedition-list').addEventListener('click',e=>{const b=e.target.closest('[data-expedition]');if(b)startExpedition(b.dataset.expedition)});$('expedition-active').addEventListener('click',e=>{if(e.target.id==='expedition-claim')claimExpedition()});$('prestige-button').addEventListener('click',prestige);$('infinite-research-buy').addEventListener('click',()=>{const cost=Math.ceil(3*Math.pow(1.55,s.infiniteResearch||0));if(s.researchPoints<cost)return;s.researchPoints-=cost;s.infiniteResearch=(s.infiniteResearch||0)+1;toast('星図解析を強化した。');renderResearch();render();save()});document.querySelectorAll('.shop-tab').forEach(b=>b.addEventListener('click',()=>{filter=b.dataset.filter;document.querySelectorAll('.shop-tab').forEach(x=>x.classList.toggle('active',x===b));renderShop()}));document.querySelectorAll('.collection-tab').forEach(b=>b.addEventListener('click',()=>{collection=b.dataset.collection;document.querySelectorAll('.collection-tab').forEach(x=>x.classList.toggle('active',x===b));renderCollection()}));$('settings-open').addEventListener('click',()=>{$('settings-modal').hidden=false});$('settings-close').addEventListener('click',()=>{$('settings-modal').hidden=true});$('settings-modal').addEventListener('click',e=>{if(e.target.id==='settings-modal')$('settings-modal').hidden=true});$('save-export').addEventListener('click',exportSave);$('save-import').addEventListener('change',e=>{if(e.target.files[0])importSave(e.target.files[0]);e.target.value=''});$('save-reset').addEventListener('click',reset);addEventListener('beforeunload',save);setInterval(tick,400);if(offlineGain>0)save();log('新しい宇宙の記録を開始した。')}
+init();
+})();

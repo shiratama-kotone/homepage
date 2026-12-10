@@ -2,152 +2,111 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>クリッカー</title>
-
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#211d29">
+<meta name="description" content="星を集め、工房を育て、宇宙を何度も作り直す。やりこみ要素たっぷりの放置系クリッカーゲーム。">
+<title>星くず工房 | クリッカーゲーム</title>
 <link rel="stylesheet" href="/style/style.css">
 <link rel="stylesheet" href="/game/clicker/clicker.css">
 <link rel="icon" href="/assets/favicon.ico">
-</head>
-<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-
-  gtag('config', 'G-XGM94MF3RY');
-</script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-XGM94MF3RY');</script>
+</head>
 <body id="game-body">
-
 <div id="header"></div>
+<main class="clicker-page">
+  <header class="game-heading">
+    <div><p class="eyebrow">AN INFINITE LITTLE UNIVERSE</p><h1>星くず工房</h1><p class="heading-copy">星を集めるたび、宇宙の続きが見つかる。</p></div>
+    <button class="icon-button" id="settings-open" type="button" aria-label="設定">⚙</button>
+  </header>
 
-<div class="content">
+  <section class="resource-strip">
+    <div class="resource-main"><span class="resource-icon">✦</span><div><small>星くず</small><strong id="ui-score">0</strong><small id="ui-next">次の発見まで 0</small></div></div>
+    <div class="resource-stat"><small>累計生産</small><strong id="ui-total">0</strong></div>
+    <div class="resource-stat"><small>毎秒の生産</small><strong id="ui-rate">0 / 秒</strong></div>
+    <div class="resource-stat"><small>星のかけら</small><strong id="ui-shards">0</strong></div>
+  </section>
 
-<div id="toast-container"></div>
+  <section class="world-card">
+    <div class="world-top"><span><i class="live-dot"></i><b id="ui-era">はじまりの宇宙</b></span><span id="ui-event">静かな宇宙</span><span id="ui-weather">観測中</span></div>
+    <div class="sky-scene" id="sky-scene">
+      <div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="planet"><span id="planet-symbol">✦</span></div>
+      <span class="little-star star-a">✧</span><span class="little-star star-b">✦</span><span class="little-star star-c">·</span>
+      <div class="factory-window"><span>✦</span><span>✧</span><span>✦</span><span>·</span></div>
+    </div>
+    <div class="tap-area">
+      <p id="world-message">まだ何もない宇宙。最初の星を見つけよう。</p>
+      <button id="main-btn" type="button" aria-label="星を集める"><span class="tap-star">✦</span><span class="tap-label">COLLECT</span></button>
+      <div class="tap-stats"><span>1タップ <b id="ui-click-power">+1</b></span><span>コンボ <b id="ui-combo">×1.0</b></span><span>生産倍率 <b id="ui-multiplier">×1.00</b></span></div>
+      <div class="combo-track"><span id="combo-bar"></span></div>
+    </div>
+  </section>
 
-<div id="bsod">
-    <h1>:(</h1>
-    <p>
-        問題が発生したため、データと宇宙が崩壊しました。<br>
-        エラー情報を収集しています。自動的に再起動はされません。
-    </p>
-    <br>
-    <p>停止コード: NUMA_FATAL_ERASE_ALL</p>
-    <p style="margin-top:50px;font-size:1rem;color:#aaa;">
-        ※ブラウザを再読み込み（F5キー）すると世界が再構築されます。
-    </p>
-</div>
+  <nav class="game-nav" aria-label="ゲーム項目">
+    <a href="#shop">設備</a><a href="#research">研究</a><a href="#prestige">転生</a><a href="#expedition">遠征</a><a href="#missions">目標</a><a href="#collection">図鑑</a>
+  </nav>
 
-<div class="game-wrapper" id="main-ui">
+  <div class="game-layout">
+    <div class="play-column">
+      <section class="section-card" id="shop">
+        <div class="section-heading"><div><p class="eyebrow">BUILD YOUR EMPIRE</p><h2>工房ショップ</h2><p class="section-sub">設備は全部で12種類。先の設備も最初から見えている。</p></div><span class="section-count" id="building-count">0 台</span></div>
+        <div class="shop-tabs"><button class="shop-tab active" data-filter="all">すべて</button><button class="shop-tab" data-filter="auto">自動生産</button><button class="shop-tab" data-filter="tap">タップ強化</button></div>
+        <div id="shop-list" class="shop-list"></div>
+      </section>
 
-    <div class="panel">
+      <section class="section-card" id="research">
+        <div class="section-heading"><div><p class="eyebrow">IDEAS BECOME POWER</p><h2>研究室</h2><p class="section-sub">研究ポイントを使って、周回をまたぐ技術を見つけよう。</p></div><span class="section-count" id="research-points">0 RP</span></div>
+        <div class="research-summary"><span>研究レベル <b id="research-level">0</b></span><span>研究済み <b id="research-owned">0</b></span><span>研究ポイント累計 <b id="research-total">0</b></span></div>
+        <div id="research-list" class="research-list"></div><div class="infinite-research"><div><b>無限研究 · 星図解析</b><small id="infinite-research-meta">研究レベル 0 · 全生産 +0%</small></div><button id="infinite-research-buy" type="button">3 RP で強化</button></div>
+      </section>
 
-        <h3 id="ui-title" style="margin-bottom:5px;">沼クリッカー</h3>
-
-        <div id="ui-titles-area"
-             style="min-height:25px;margin-bottom:15px;"></div>
-
-        <p style="font-size:.8rem;color:#888;">
-            累計:
-            <span id="ui-total-score">0</span>
-        </p>
-
-        <hr>
-
-        <h4>転生（プレステージ）</h4>
-
-        <p style="font-size:.8rem;color:#aaa;">
-            条件:
-            累計
-            <span id="ui-prestige-req"></span>
-            pt
-        </p>
-
-        <p>
-            現在の倍率:
-            <strong id="ui-mult"
-                    style="color:var(--theme-main);">
-                1.00x
-            </strong>
-        </p>
-
-        <button
-            onclick="GAME.prestige()"
-            style="background:var(--theme-accent);color:white;border:none;padding:15px 10px;border-radius:5px;cursor:pointer;width:100%;font-weight:bold;">
-            魂を捧げて 2倍 にする
-        </button>
-
+      <section class="section-card" id="missions">
+        <div class="section-heading"><div><p class="eyebrow">ALWAYS SOMETHING TO DO</p><h2>星間ミッション</h2><p class="section-sub">達成すると報酬。終わったら次の目標が現れる。</p></div><span class="section-count" id="mission-count">0 / 0</span></div>
+        <div id="mission-list" class="mission-list"></div>
+      </section>
     </div>
 
-    <div class="panel" id="click-area">
+    <aside class="side-column">
+      <section class="section-card prestige-card" id="prestige">
+        <div class="section-heading"><div><p class="eyebrow">RESET IS A NEW BEGINNING</p><h2>星の再誕</h2><p class="section-sub">設備と星くずを手放し、永続する星のかけらを獲得する。</p></div><span class="prestige-symbol">✧</span></div>
+        <div class="prestige-reward"><small>今回の転生で獲得できるかけら</small><strong id="prestige-gain">+0</strong></div>
+        <div class="prestige-progress"><div id="prestige-progress"></div></div>
+        <p class="prestige-caption" id="prestige-caption">累計生産 100,000 で転生解放</p>
+        <button id="prestige-button" class="primary-button" disabled>まだ転生できない</button>
+        <p class="tiny-note" id="prestige-note">転生しても、研究・実績・星のかけら・永続強化は残る。</p>
+        <div class="subheading"><h3>星座盤 · 永続アップグレード</h3><span id="constellation-count">0 / 0</span></div>
+        <div id="constellation-list" class="constellation-list"></div>
+      </section>
 
-        <div class="score" id="ui-score">0</div>
+      <section class="section-card" id="expedition">
+        <div class="section-heading"><div><p class="eyebrow">BEYOND THE WORKSHOP</p><h2>星間遠征</h2></div><span class="section-count" id="expedition-status">待機中</span></div>
+        <p class="section-sub">遠くの宙域に船を送り、帰還時に特別な報酬を受け取ろう。</p>
+        <div id="expedition-list" class="expedition-list"></div>
+        <div id="expedition-active" class="expedition-active"></div>
+      </section>
 
-        <div id="ui-currency" style="color:#777;">
-            ポイント
-        </div>
+      <section class="section-card" id="collection">
+        <div class="section-heading"><div><p class="eyebrow">A UNIVERSE OF DISCOVERIES</p><h2>発見図鑑</h2></div><span class="section-count" id="discovery-count">0 発見</span></div>
+        <div class="collection-tabs"><button class="collection-tab active" data-collection="achievements">実績</button><button class="collection-tab" data-collection="artifacts">遺物</button><button class="collection-tab" data-collection="milestones">節目</button></div>
+        <div id="collection-list" class="collection-list"></div>
+      </section>
 
-        <div style="margin-top:10px;font-size:.9rem;margin-bottom:40px;">
-
-            <div style="color:var(--theme-click);">
-                1クリック:
-                +
-                <span id="ui-click-power">1</span>
-            </div>
-
-            <div style="color:var(--theme-accent);">
-                自動収益:
-                <span id="ui-mps">0</span>/s
-            </div>
-
-        </div>
-
-        <div>
-            <button id="main-btn" onclick="GAME.click()"></button>
-        </div>
-
-        <div id="secret-container">
-
-            <span
-                style="color:var(--theme-accent);font-weight:bold;">
-                >_
-            </span>
-
-            <input
-                id="secret-input"
-                class="cyber-input"
-                type="text"
-                placeholder="ACCESS CODE..."
-                autocomplete="off">
-
-            <button
-                class="cyber-btn"
-                onclick="GAME.checkSecret()">
-                EXECUTE
-            </button>
-
-        </div>
-
-    </div>
-
-    <div class="panel">
-
-        <h3>ショップ</h3>
-
-        <div id="shop-list"></div>
-
-    </div>
-
-</div>
-
-</div>
-
+      <section class="section-card">
+        <div class="section-heading"><div><p class="eyebrow">YOUR JOURNEY</p><h2>宇宙の記録</h2></div></div>
+        <div class="record-row"><span>タップ回数</span><b id="record-taps">0</b></div>
+        <div class="record-row"><span>設備購入</span><b id="record-buys">0</b></div>
+        <div class="record-row"><span>転生回数</span><b id="record-prestige">0</b></div>
+        <div class="record-row"><span>総プレイ時間</span><b id="record-time">0分</b></div>
+        <div class="record-row"><span>最高生産速度</span><b id="record-best-rate">0 / 秒</b></div>
+        <div class="record-row"><span>ログイン連続日数</span><b id="record-streak">1日</b></div>
+      </section>
+      <section class="section-card log-card"><div class="section-heading"><div><p class="eyebrow">RECENT DISCOVERIES</p><h2>工房ログ</h2></div></div><div id="game-log" class="game-log"></div></section>
+    </aside>
+  </div>
+  <div id="toast-container" aria-live="polite"></div>
+</main>
+<div class="modal-backdrop" id="settings-modal" hidden><section class="settings-modal" role="dialog" aria-modal="true" aria-labelledby="settings-title"><button class="modal-close" id="settings-close" type="button">×</button><p class="eyebrow">GAME SETTINGS</p><h2 id="settings-title">ゲーム設定</h2><p class="muted">セーブデータはこのブラウザに保存されるよ。</p><button id="save-export" class="secondary-button" type="button">セーブデータを書き出す</button><label class="secondary-button import-label">セーブデータを読み込む<input id="save-import" type="file" accept="application/json"></label><button id="save-reset" class="danger-button" type="button">最初からやり直す</button><p class="tiny-note">オフライン生産は最大24時間。こまめに自動保存されるよ。</p></section></div>
 <div id="footer"></div>
-
-<script src="/script/script.js"></script>
-<script src="/game/clicker/clicker.js"></script>
-
+<script src="/script/script.js"></script><script src="/game/clicker/clicker.js"></script>
 </body>
 </html>
