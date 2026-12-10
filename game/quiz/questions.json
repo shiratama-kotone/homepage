@@ -1,0 +1,101 @@
+{
+  "quizzes": [
+    {
+      "id": "general",
+      "title": "CHUNITHMクイズ 初級",
+      "description": "CHUNITHMクイズの初級編",
+      "questions": [
+        {
+          "question": "120FPSなのはどっち？",
+          "category": "ゲームシステム",
+          "difficulty": "かんたん",
+          "choices": ["シルバーモデル", "ゴールドモデル"],
+          "answers": [1],
+          "answerMode": "any",
+          "explanation": "シルバーモデルが60FPS\nゴールドモデルが120FPS"
+        },
+        {
+          "question": "CHUNITHMに存在しないジャンルは？",
+          "category": "ゲームシステム",
+          "difficulty": "かんたん",
+          "choices": ["東方Project", "ゲキマイ", "ボーカロイド™曲", "ORIGINAL"],
+          "answers": [2],
+          "answerMode": "any",
+          "explanation": "ボーカロイド™曲は太鼓の達人だね"
+        },
+        {
+          "question": "新規Aimeで無料プレイできるのは何曲？",
+          "category": "ゲームシステム",
+          "difficulty": "かんたん",
+          "choices": ["1曲", "2曲", "3曲"],
+          "answers": [0],
+          "answerMode": "any",
+          "explanation": "新規Aimeでプレイできるのは1曲"
+        },
+        {
+          "question": "初代CHUNITHMが稼働開始したのは？",
+          "category": "その他",
+          "difficulty": "ふつう",
+          "choices": ["2001年2月21日", "2015年7月16日", "2014年11月28日", "2012年7月11日"],
+          "answers": [1],
+          "answerMode": "any",
+          "explanation": "2001年2月21日は太鼓の達人\n2015年7月16日はCHUNITHM\n2014年11月28日はCHUNITHMロケテスト第1回\n2012年7月11日はmaimai"
+        },
+        {
+          "question": "CHUNITHMの譜面製作者は？",
+          "category": "楽曲",
+          "difficulty": "ふつう",
+          "choices": ["ロシェ@ペンギン", "ミストルティン", "譜面-100号", "コハD"],
+          "answers": [0, 1, 2],
+          "answerMode": "any",
+          "explanation": "コハDは譜面じゃなくて色んな音ゲー作ってるね"
+        },
+        {
+          "question": "新曲枠は何曲分ある？",
+          "category": "ゲームシステム",
+          "difficulty": "ふつう",
+          "choices": ["5曲分", "10曲分", "20曲分", "30曲分"],
+          "answers": [2],
+          "answerMode": "any",
+          "explanation": "ベスト枠が30曲、新曲枠が20曲の合計50曲だね"
+        },
+        {
+          "question": "CHUNITHMのプレイデータを保存するカードの名前は？",
+          "category": "楽曲",
+          "difficulty": "かんたん",
+          "choices": ["Amusement IC", "Aime", "マイナンバーカード", "dカード GOLD"],
+          "answers": [0, 1],
+          "answerMode": "any",
+          "explanation": "Aimeはセガが売ってるAmusement ICカードのひとつ。"
+        },
+        {
+          "question": "CHUNITHMでイヤホンは使える？",
+          "category": "ゲームシステム",
+          "difficulty": "ふつう",
+          "choices": ["使える", "使えない"],
+          "answers": [0],
+          "answerMode": "any",
+          "explanation": "筐体のスライダー下にイヤホンジャックあるね"
+        },
+        {
+          "question": "CHUNITHMはどこにある？",
+          "category": "その他",
+          "difficulty": "かんたん",
+          "choices": ["トイレ", "学校", "ゲームセンター", "セイコーマート"],
+          "answers": [2],
+          "answerMode": "any",
+          "explanation": "トイレにあったら狭いし、\n学校にあるわけない\nセイコーマートはあるわけない"
+        },
+        {
+          "question": "CHUNITHMの全国対戦は何曲プレイ出来る？1",
+          "category": "ゲームシステム",
+          "difficulty": "ふつう",
+          "choices": ["1曲", "2曲", "3曲", "4曲"],
+          "answers": [3],
+          "answerMode": "any",
+          "explanation": "全国対戦で4曲になるけど1曲しか選べないからお得かと言われると微妙なとこ"
+        }
+      ]
+    }
+  ]
+}

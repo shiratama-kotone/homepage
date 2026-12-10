@@ -15,7 +15,8 @@ const EXCLUDED_FILES = new Set([
   "maintenance.html",
   "template.html",
   "google30e02b3b38cb5a35.html",
-  "wiki/search.html"
+  "wiki/search.html",
+  "game/quiz/create.html"
 ]);
 
 const EXCLUDED_DIRECTORIES = ["wiki/template/"];
