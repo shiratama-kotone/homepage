@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="URLの一部やクエリ文字列を安全にエンコード・デコード。"><link rel="canonical" href="https://homepage.shiratama-kotone.jp/tools/useful/url-tool.html"><title>URLエンコード・デコード</title><link rel="stylesheet" href="/style/style.css"><link rel="icon" href="/assets/favicon.ico"><style>
+.toolbox{max-width:900px;margin:auto}.toolbox .panel{padding:16px;margin:14px 0;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.toolbox textarea,.toolbox input,.toolbox select{box-sizing:border-box;width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;margin:6px 0 12px}
+.toolbox textarea{min-height:150px;resize:vertical;font-family:ui-monospace,monospace}
+.tool-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tool-actions button,.toolbox button{padding:10px 14px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);cursor:pointer}
+.toolbox button.primary{background:var(--link);color:white;border-color:var(--link)}
+.tool-output{padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);overflow-wrap:anywhere;white-space:pre-wrap;min-height:42px}
+.tool-hint{color:var(--muted);font-size:.9rem;line-height:1.6}.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.tool-grid{grid-template-columns:1fr}.tool-actions button{flex:1 1 auto}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-XGM94MF3RY');</script></head>
+<body><div id="header"></div><main class="content toolbox"><h1>URLエンコード・デコード</h1><p class="tool-back"><a href="/tools/index.html">← ツール一覧に戻る</a></p><p>URLの一部やクエリ文字列を安全にエンコード・デコード。</p>
+<section class="panel"><label for="src">入力</label><textarea id="src" placeholder="日本語やURLの一部を入力"></textarea><div class="tool-actions"><button class="primary" id="enc">エンコード</button><button id="dec">デコード</button><button id="component">URL全体をエンコード</button></div><p id="status" class="tool-hint" aria-live="polite"></p><label for="out">結果</label><textarea id="out" readonly></textarea><button id="copy">コピー</button></section></main><div id="footer"></div><script src="/script/script.js"></script><script>
+const $=id=>document.getElementById(id),s=$('src'),o=$('out'),st=$('status');$('enc').onclick=()=>{try{o.value=encodeURI(s.value);st.textContent='エンコードしたよ。'}catch(e){st.textContent=e.message}};$('component').onclick=()=>{o.value=encodeURIComponent(s.value);st.textContent='URLの一部向けにエンコードしたよ。'};$('dec').onclick=()=>{try{o.value=decodeURIComponent(s.value);st.textContent='デコードしたよ。'}catch(e){st.textContent='不正なエンコード形式だよ。'}};$('copy').onclick=()=>navigator.clipboard?.writeText(o.value);
+</script></body></html>

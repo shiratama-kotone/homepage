@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Unixタイムスタンプと日時を相互変換。秒・ミリ秒を自動判定。"><link rel="canonical" href="https://homepage.shiratama-kotone.jp/tools/useful/timestamp-tool.html"><title>Unix時間変換</title><link rel="stylesheet" href="/style/style.css"><link rel="icon" href="/assets/favicon.ico"><style>
+.toolbox{max-width:900px;margin:auto}.toolbox .panel{padding:16px;margin:14px 0;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.toolbox textarea,.toolbox input,.toolbox select{box-sizing:border-box;width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;margin:6px 0 12px}
+.toolbox textarea{min-height:150px;resize:vertical;font-family:ui-monospace,monospace}
+.tool-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tool-actions button,.toolbox button{padding:10px 14px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);cursor:pointer}
+.toolbox button.primary{background:var(--link);color:white;border-color:var(--link)}
+.tool-output{padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);overflow-wrap:anywhere;white-space:pre-wrap;min-height:42px}
+.tool-hint{color:var(--muted);font-size:.9rem;line-height:1.6}.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.tool-grid{grid-template-columns:1fr}.tool-actions button{flex:1 1 auto}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-XGM94MF3RY');</script></head>
+<body><div id="header"></div><main class="content toolbox"><h1>Unix時間変換</h1><p class="tool-back"><a href="/tools/index.html">← ツール一覧に戻る</a></p><p>Unixタイムスタンプと日時を相互変換。秒・ミリ秒を自動判定。</p>
+<section class="panel"><label for="stamp">Unixタイムスタンプ（秒またはミリ秒）</label><input id="stamp" inputmode="decimal" placeholder="例: 1760000000"><div class="tool-actions"><button class="primary" id="toDate">日時に変換</button><button id="nowStamp">現在時刻を入力</button></div><div class="tool-output" id="dateOut" aria-live="polite">変換結果がここに表示されるよ。</div><hr><label for="date">日時</label><input id="date" type="datetime-local" step="0.001"><div class="tool-actions"><button class="primary" id="toStamp">タイムスタンプに変換</button></div><div class="tool-output" id="stampOut"></div></section></main><div id="footer"></div><script src="/script/script.js"></script><script>
+const $=id=>document.getElementById(id);$('toDate').onclick=()=>{const n=Number($('stamp').value);if(!Number.isFinite(n)||!$('stamp').value.trim()){$('dateOut').textContent='数値を入力してね。';return}const ms=Math.abs(n)<1e11?n*1000:n,d=new Date(ms);$('dateOut').textContent=Number.isNaN(d.getTime())?'日時の範囲外だよ。':d.toLocaleString('ja-JP',{dateStyle:'full',timeStyle:'long'})+'\nISO: '+d.toISOString()};$('nowStamp').onclick=()=>{$('stamp').value=String(Math.floor(Date.now()/1000));$('toDate').click()};$('toStamp').onclick=()=>{const d=new Date($('date').value);if(Number.isNaN(d.getTime())){$('stampOut').textContent='日時を選択してね。';return}$('stampOut').textContent='秒: '+Math.floor(d.getTime()/1000)+'\nミリ秒: '+d.getTime()};
+</script></body></html>

@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="UUID v4をまとめて生成。コピーやテキスト保存にも対応。"><link rel="canonical" href="https://homepage.shiratama-kotone.jp/tools/useful/uuid-tool.html"><title>UUID生成</title><link rel="stylesheet" href="/style/style.css"><link rel="icon" href="/assets/favicon.ico"><style>
+.toolbox{max-width:900px;margin:auto}.toolbox .panel{padding:16px;margin:14px 0;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.toolbox textarea,.toolbox input,.toolbox select{box-sizing:border-box;width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;margin:6px 0 12px}
+.toolbox textarea{min-height:150px;resize:vertical;font-family:ui-monospace,monospace}
+.tool-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tool-actions button,.toolbox button{padding:10px 14px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);cursor:pointer}
+.toolbox button.primary{background:var(--link);color:white;border-color:var(--link)}
+.tool-output{padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);overflow-wrap:anywhere;white-space:pre-wrap;min-height:42px}
+.tool-hint{color:var(--muted);font-size:.9rem;line-height:1.6}.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.tool-grid{grid-template-columns:1fr}.tool-actions button{flex:1 1 auto}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-XGM94MF3RY');</script></head>
+<body><div id="header"></div><main class="content toolbox"><h1>UUID生成</h1><p class="tool-back"><a href="/tools/index.html">← ツール一覧に戻る</a></p><p>UUID v4をまとめて生成。コピーやテキスト保存にも対応。</p>
+<section class="panel"><label for="count">生成数（1〜100）</label><input id="count" type="number" min="1" max="100" value="5"><div class="tool-actions"><button class="primary" id="make">UUIDを生成</button><button id="copy">まとめてコピー</button><button id="download">TXT保存</button></div><textarea id="out" readonly placeholder="ここにUUIDが表示されるよ。"></textarea><p class="tool-hint" id="status" aria-live="polite">暗号学的乱数に対応したブラウザでは crypto.randomUUID() を使用するよ。</p></section></main><div id="footer"></div><script src="/script/script.js"></script><script>
+const $=id=>document.getElementById(id);let values=[];$('make').onclick=()=>{let n=Math.max(1,Math.min(100,Number($('count').value)||1));values=Array.from({length:n},()=>crypto.randomUUID?crypto.randomUUID():fallback());$('out').value=values.join('\n');$('status').textContent=n+'個生成したよ。'};function fallback(){const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=[...b].map(x=>x.toString(16).padStart(2,'0')).join('');return h.slice(0,8)+'-'+h.slice(8,12)+'-'+h.slice(12,16)+'-'+h.slice(16,20)+'-'+h.slice(20)}$('copy').onclick=()=>navigator.clipboard?.writeText($('out').value);$('download').onclick=()=>{const a=document.createElement('a'),u=URL.createObjectURL(new Blob([$('out').value],{type:'text/plain'}));a.href=u;a.download='uuids.txt';a.click();URL.revokeObjectURL(u)};
+</script></body></html>

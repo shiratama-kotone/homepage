@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="2つの文章の追加・削除・変更された行を比較。"><link rel="canonical" href="https://homepage.shiratama-kotone.jp/tools/useful/text-diff.html"><title>テキスト差分比較</title><link rel="stylesheet" href="/style/style.css"><link rel="icon" href="/assets/favicon.ico"><style>
+.toolbox{max-width:900px;margin:auto}.toolbox .panel{padding:16px;margin:14px 0;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.toolbox textarea,.toolbox input,.toolbox select{box-sizing:border-box;width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;margin:6px 0 12px}
+.toolbox textarea{min-height:150px;resize:vertical;font-family:ui-monospace,monospace}
+.tool-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tool-actions button,.toolbox button{padding:10px 14px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);cursor:pointer}
+.toolbox button.primary{background:var(--link);color:white;border-color:var(--link)}
+.tool-output{padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);overflow-wrap:anywhere;white-space:pre-wrap;min-height:42px}
+.tool-hint{color:var(--muted);font-size:.9rem;line-height:1.6}.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.tool-grid{grid-template-columns:1fr}.tool-actions button{flex:1 1 auto}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-XGM94MF3RY');</script></head>
+<body><div id="header"></div><main class="content toolbox"><h1>テキスト差分比較</h1><p class="tool-back"><a href="/tools/index.html">← ツール一覧に戻る</a></p><p>2つの文章の追加・削除・変更された行を比較。</p>
+<section class="panel"><div class="tool-grid"><div><label for="a">元の文章</label><textarea id="a" placeholder="比較元"></textarea></div><div><label for="b">比較する文章</label><textarea id="b" placeholder="比較先"></textarea></div></div><div class="tool-actions"><button class="primary" id="compare">差分を比較</button><button id="swap">左右を入れ替え</button><button id="clear">クリア</button></div><div id="result" class="tool-output" aria-live="polite">比較結果がここに表示されるよ。</div><p class="tool-hint">行単位の簡易比較だよ。大量の文章では処理に時間がかかる場合があるよ。</p></section></main><div id="footer"></div><script src="/script/script.js"></script><script>
+const $=id=>document.getElementById(id);$('compare').onclick=()=>{const a=$('a').value.split('\n'),b=$('b').value.split('\n');if(a.length*b.length>250000){$('result').textContent='文章が大きすぎるよ。もう少し短くしてね。';return}const dp=Array.from({length:a.length+1},()=>new Uint32Array(b.length+1));for(let i=a.length-1;i>=0;i--)for(let j=b.length-1;j>=0;j--)dp[i][j]=a[i]===b[j]?dp[i+1][j+1]+1:Math.max(dp[i+1][j],dp[i][j+1]);let i=0,j=0,out=[];while(i<a.length||j<b.length){if(i<a.length&&j<b.length&&a[i]===b[j]){out.push('  '+a[i]);i++;j++}else if(j<b.length&&(i===a.length||dp[i][j+1]>=dp[i+1][j])){out.push('+ '+b[j++])}else out.push('- '+a[i++])}$('result').textContent=out.join('\n')};$('swap').onclick=()=>{const t=$('a').value;$('a').value=$('b').value;$('b').value=t};$('clear').onclick=()=>{$('a').value='';$('b').value='';$('result').textContent=''};
+</script></body></html>

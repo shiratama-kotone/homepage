@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="文字数、空白除外文字数、単語数、行数などをリアルタイム集計。"><link rel="canonical" href="https://homepage.shiratama-kotone.jp/tools/useful/text-counter.html"><title>文字数・文章カウンター</title><link rel="stylesheet" href="/style/style.css"><link rel="icon" href="/assets/favicon.ico"><style>
+.toolbox{max-width:900px;margin:auto}.toolbox .panel{padding:16px;margin:14px 0;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+.toolbox textarea,.toolbox input,.toolbox select{box-sizing:border-box;width:100%;padding:11px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;margin:6px 0 12px}
+.toolbox textarea{min-height:150px;resize:vertical;font-family:ui-monospace,monospace}
+.tool-actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.tool-actions button,.toolbox button{padding:10px 14px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);cursor:pointer}
+.toolbox button.primary{background:var(--link);color:white;border-color:var(--link)}
+.tool-output{padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);overflow-wrap:anywhere;white-space:pre-wrap;min-height:42px}
+.tool-hint{color:var(--muted);font-size:.9rem;line-height:1.6}.tool-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:600px){.tool-grid{grid-template-columns:1fr}.tool-actions button{flex:1 1 auto}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-XGM94MF3RY');</script></head>
+<body><div id="header"></div><main class="content toolbox"><h1>文字数・文章カウンター</h1><p class="tool-back"><a href="/tools/index.html">← ツール一覧に戻る</a></p><p>文字数、空白除外文字数、単語数、行数などをリアルタイム集計。</p>
+<section class="panel"><label for="src">文章</label><textarea id="src" placeholder="文章を入力してね。"></textarea><div class="tool-grid"><div class="tool-output">文字数（空白含む） <strong id="chars">0</strong></div><div class="tool-output">空白除外 <strong id="noSpace">0</strong></div><div class="tool-output">単語数 <strong id="words">0</strong></div><div class="tool-output">行数 <strong id="lines">0</strong></div><div class="tool-output">バイト数 UTF-8 <strong id="bytes">0</strong></div><div class="tool-output">段落数 <strong id="paras">0</strong></div></div><p class="tool-hint">入力内容は端末内で集計し、送信・保存しないよ。</p><button id="copy">統計をコピー</button></section></main><div id="footer"></div><script src="/script/script.js"></script><script>
+const $=id=>document.getElementById(id);function update(){const s=$('src').value;const v={chars:s.length,noSpace:[...s].filter(c=>!/\s/u.test(c)).length,words:(s.trim().match(/\S+/gu)||[]).length,lines:s?s.split(/\r\n|\r|\n/).length:0,bytes:new TextEncoder().encode(s).length,paras:s.trim()?s.trim().split(/\n\s*\n/).length:0};Object.entries(v).forEach(([k,n])=>$(k).textContent=n)}$('src').addEventListener('input',update);$('copy').onclick=()=>navigator.clipboard?.writeText(['文字数 '+$('chars').textContent,'空白除外 '+$('noSpace').textContent,'単語数 '+$('words').textContent,'行数 '+$('lines').textContent,'UTF-8 '+$('bytes').textContent+' bytes','段落数 '+$('paras').textContent].join('\n'));update();
+</script></body></html>

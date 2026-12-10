@@ -82,5 +82,53 @@
     "desc": "IPアドレス・バッテリー・OS・ブラウザ・画面・ネットワーク情報を確認",
     "category": "解析",
     "url": "/tools/useful/device-info.html"
+  },
+  {
+    "title": "JSON整形・検証",
+    "desc": "JSONを整形・圧縮し、構文エラーを確認できるツール。",
+    "category": "解析",
+    "url": "/tools/useful/json-tool.html"
+  },
+  {
+    "title": "Base64変換",
+    "desc": "日本語を含むUTF-8文字列にも対応したBase64エンコード・デコード。",
+    "category": "変換",
+    "url": "/tools/useful/base64-tool.html"
+  },
+  {
+    "title": "URLエンコード・デコード",
+    "desc": "URLの一部やクエリ文字列を安全にエンコード・デコード。",
+    "category": "変換",
+    "url": "/tools/useful/url-tool.html"
+  },
+  {
+    "title": "文字数・文章カウンター",
+    "desc": "文字数、空白除外文字数、単語数、行数などをリアルタイム集計。",
+    "category": "文章",
+    "url": "/tools/useful/text-counter.html"
+  },
+  {
+    "title": "UUID生成",
+    "desc": "UUID v4をまとめて生成。コピーやテキスト保存にも対応。",
+    "category": "開発",
+    "url": "/tools/useful/uuid-tool.html"
+  },
+  {
+    "title": "Unix時間変換",
+    "desc": "Unixタイムスタンプと日時を相互変換。秒・ミリ秒を自動判定。",
+    "category": "変換",
+    "url": "/tools/useful/timestamp-tool.html"
+  },
+  {
+    "title": "カラーコード変換",
+    "desc": "HEX・RGB・HSLを相互変換し、色をプレビュー。",
+    "category": "デザイン",
+    "url": "/tools/useful/color-tool.html"
+  },
+  {
+    "title": "テキスト差分比較",
+    "desc": "2つの文章の追加・削除・変更された行を比較。",
+    "category": "文章",
+    "url": "/tools/useful/text-diff.html"
   }
 ]
