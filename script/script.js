@@ -11,6 +11,7 @@ document.getElementById("footer").innerHTML = `
     <ul>
       <li><a href="https://yuyuyu-made-bbs.onrender.com/">掲示板</a></li>
       <li><a href="/blog/">ブログ</a></li>
+      <li><a href="/game/">ゲーム</a></li>
       <li><a href="/tools/">ツール</a></li>
       <li><a href="/links/">リンク集</a></li>
       <li><a href="/wiki/">Wiki</a></li>
