@@ -17,6 +17,12 @@
   force = true
 
 [[redirects]]
+  from = "/assets/*/"
+  to = "/assets/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "/assets/*"
   to = "/assets/:splat"
   status = 200

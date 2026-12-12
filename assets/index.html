@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="/style/style.css">
 <title>アセットファイル | 透明なセカイ</title>
 <style>
-.asset-app{max-width:1100px;margin:auto}
+.asset-app{max-width:1100px;margin:auto;min-width:0;box-sizing:border-box}
 .asset-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:9px;align-items:center;margin:18px 0}
 .asset-toolbar input,.asset-toolbar select{margin:0;min-width:0}
 .asset-btn{width:auto;padding:9px 13px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
@@ -21,10 +21,10 @@
 .asset-filters button{padding:6px 11px;font-size:.85rem}
 .asset-summary{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:.86rem;margin:12px 0}
 .asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
-.asset-card{min-width:0;border:1px solid var(--border);border-radius:13px;background:var(--card);padding:10px;text-align:left;color:var(--text);cursor:pointer;transition:border-color .15s,transform .15s;display:flex;flex-direction:column;gap:8px}
+.asset-card{width:100%;min-width:0;box-sizing:border-box;border:1px solid var(--border);border-radius:13px;background:var(--card);padding:10px;text-align:left;color:var(--text);cursor:pointer;transition:border-color .15s,transform .15s;display:flex;flex-direction:column;gap:8px}
 .asset-card:hover{border-color:var(--link);transform:translateY(-2px)}
 .asset-thumb{height:112px;border-radius:9px;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:2.2rem}
-.asset-thumb img{width:100%;height:100%;object-fit:contain;margin:0;border-radius:0}
+.asset-thumb img{display:block;width:100%;height:100%;max-width:100%;object-fit:contain;margin:0;border-radius:0}
 .asset-thumb .folder-icon{font-size:2.8rem}
 .asset-name{font-size:.88rem;line-height:1.45;overflow-wrap:anywhere;font-weight:600}
 .asset-meta{font-size:.75rem;color:var(--muted);overflow-wrap:anywhere}
@@ -37,12 +37,12 @@
 .asset-list .asset-meta{white-space:nowrap}
 .asset-empty,.asset-loading{padding:45px 15px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:14px}
 .asset-error{padding:16px;border:1px solid #d88;border-radius:12px;background:var(--card);color:var(--text)}
-.asset-modal{width:min(900px,calc(100% - 24px));max-height:90vh;overflow:auto;border:1px solid var(--border);border-radius:16px;padding:0;background:var(--card);color:var(--text);box-shadow:0 20px 70px #0005}
+.asset-modal{box-sizing:border-box;width:min(900px,calc(100% - 24px));max-width:calc(100% - 24px);max-height:90dvh;overflow:auto;border:1px solid var(--border);border-radius:16px;padding:0;background:var(--card);color:var(--text);box-shadow:0 20px 70px #0005}
 .asset-modal::backdrop{background:#0009}
 .asset-modal-head{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--border);padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:2}
 .asset-modal-head h2{font-size:1.05rem;overflow-wrap:anywhere;margin:0}
-.asset-modal-body{padding:16px}
-.asset-preview{min-height:190px;max-height:58vh;display:flex;align-items:center;justify-content:center;overflow:auto;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px}
+.asset-modal-body{padding:16px;min-width:0;box-sizing:border-box}
+.asset-preview{box-sizing:border-box;min-width:0;min-height:150px;max-height:58dvh;display:flex;align-items:center;justify-content:center;overflow:auto;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px}
 .asset-preview img{max-width:100%;max-height:54vh;width:auto;height:auto;object-fit:contain;margin:0}
 .asset-preview audio,.asset-preview video{max-width:100%;width:100%}
 .asset-preview iframe{width:100%;height:55vh;border:0;background:white}
@@ -50,10 +50,36 @@
 .asset-details{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere;margin:12px 0}
 .asset-modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
 .asset-notice{font-size:.82rem;color:var(--muted);margin-top:10px}.asset-more{display:flex;justify-content:center;margin:16px 0}.asset-zip-list{display:flex;flex-direction:column;gap:6px;width:100%;max-height:42vh;overflow:auto}.asset-zip-item{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text);font:inherit;overflow-wrap:anywhere}.asset-zip-item small{color:var(--muted);white-space:nowrap}
-@media(max-width:620px){.asset-toolbar{grid-template-columns:1fr 1fr}.asset-toolbar input{grid-column:1/-1}.asset-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.asset-card{padding:8px}.asset-thumb{height:100px}.asset-list .asset-card{grid-template-columns:40px minmax(0,1fr) auto}.asset-list .asset-thumb{width:40px;height:38px}.asset-summary{align-items:flex-start;flex-direction:column}}
+@media(max-width:620px){
+.asset-app{width:100%;max-width:100%;padding-left:0;padding-right:0}
+.asset-toolbar{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:7px}
+.asset-toolbar input{grid-column:1/-1}
+.asset-toolbar select,.asset-toolbar .asset-btn{width:100%;min-width:0;padding:8px 6px;font-size:.8rem}
+.asset-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.asset-card{padding:8px;gap:6px;border-radius:11px}
+.asset-thumb{height:clamp(76px,25vw,112px)}
+.asset-name{font-size:.82rem;line-height:1.35}
+.asset-meta{font-size:.7rem}
+.asset-list .asset-card{grid-template-columns:38px minmax(0,1fr);gap:8px}
+.asset-list .asset-thumb{width:38px;height:38px}
+.asset-list .asset-meta{white-space:normal}
+.asset-summary{align-items:flex-start;flex-direction:column;gap:2px}
+.asset-filters{gap:6px}
+.asset-filters button{padding:6px 9px;font-size:.8rem}
+.asset-modal{width:calc(100% - 12px);max-width:calc(100% - 12px);max-height:92dvh;border-radius:13px}
+.asset-modal-head{padding:10px 12px}
+.asset-modal-head h2{font-size:.92rem;min-width:0}
+.asset-modal-head .asset-btn{padding:7px 10px;flex:none}
+.asset-modal-body{padding:10px}
+.asset-preview{min-height:120px;max-height:58dvh;padding:8px}
+.asset-preview img{max-height:54dvh}
+.asset-modal-actions .asset-btn{flex:1;text-align:center;padding:9px 8px;font-size:.85rem}
+.asset-zip-item{font-size:.82rem;padding:8px}
+}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-XGM94MF3RY');</script>
+  <link rel="canonical" href="https://homepage.shiratama-kotone.jp/assets/">
 </head>
 <body>
 <div id="header"></div>
@@ -97,6 +123,8 @@
 const OWNER='shiratama-kotone',REPO='homepage',BRANCH='main',ROOT='assets/';
 const $=id=>document.getElementById(id);
 const state={files:[],folders:[],path:ROOT,filter:'all',query:'',view:'grid',sort:'name-asc',loading:false,page:1,pageSize:48};
+const routePath=()=>{let p=decodeURIComponent(location.pathname).replace(/^\//,'');return p.startsWith(ROOT)&&p.endsWith('/')?p:ROOT;};
+function navigate(path,replace=false){state.path=path;state.page=1;const url=urlOf(path);history[replace?'replaceState':'pushState']({},'',url);render();}
 const imageExt=['png','jpg','jpeg','gif','webp','avif','svg','ico','bmp'];
 const audioExt=['mp3','wav','ogg','oga','m4a','aac','flac'];
 const videoExt=['mp4','webm','ogv','mov'];
@@ -115,8 +143,8 @@ const response=await fetch('/assets/manifest.json',{cache:'no-store'});
 if(!response.ok)throw new Error('ファイル一覧を読み込めなかったよ（HTTP '+response.status+'）。少し時間をおいて更新してね。');
 const data=await response.json();
 if(!Array.isArray(data.files))throw new Error('ファイル一覧の形式が正しくないみたい。');
-state.files=data.files.filter(x=>x.path.startsWith(ROOT)).map(x=>({path:x.path,name:x.name||x.path.split('/').pop(),size:x.size})).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
-state.folders=makeFolderSet(state.files);state.path=ROOT;
+state.files=data.files.filter(x=>x.path.startsWith(ROOT)).map(x=>({path:x.path,name:x.name||x.path.split('/').pop(),size:x.size,thumbnail:x.thumbnail})).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+state.folders=makeFolderSet(state.files);state.path=routePath();if(!state.folders.includes(state.path))state.path=ROOT;
 $('sourceLabel').textContent='自動更新 · '+(data.generatedAt?new Date(data.generatedAt).toLocaleString('ja-JP'):'最新');
 $('assetCount').textContent=state.files.length+' ファイル・'+Math.max(0,state.folders.length-1)+' フォルダ';
 render();
@@ -124,8 +152,8 @@ render();
 finally{state.loading=false;}
 }
 function renderCrumbs(){
-const nav=$('breadcrumbs');nav.replaceChildren();const parts=state.path.slice(ROOT.length).split('/').filter(Boolean);const root=document.createElement('button');root.textContent='assets';root.onclick=()=>{state.path=ROOT;render();};nav.append(root);
-let current=ROOT;for(const part of parts){const sep=document.createElement('span');sep.textContent='/';nav.append(sep);current+=part+'/';const b=document.createElement('button');b.textContent=part;b.onclick=()=>{state.path=current;render();};nav.append(b);}
+const nav=$('breadcrumbs');nav.replaceChildren();const parts=state.path.slice(ROOT.length).split('/').filter(Boolean);const root=document.createElement('button');root.textContent='assets';root.onclick=()=>navigate(ROOT);nav.append(root);
+let current=ROOT;for(const part of parts){const sep=document.createElement('span');sep.textContent='/';nav.append(sep);current+=part+'/';const b=document.createElement('button');b.textContent=part;b.onclick=()=>navigate(current);nav.append(b);}
 }
 function render(){
 renderCrumbs();const q=state.query.toLocaleLowerCase();const folders=q?[]:state.folders.filter(p=>p!==ROOT&&p.slice(0,-1).split('/').slice(0,-1).join('/')+'/'===state.path).map(p=>({folder:true,path:p,name:p.slice(0,-1).split('/').pop()}));
@@ -146,11 +174,11 @@ if(!total){host.className='asset-empty';host.textContent=q?'一致するファ�
 function makeCard(item){
 const card=document.createElement('button');card.type='button';card.className='asset-card';const kind=item.folder?'folder':typeOf(item);const thumb=document.createElement('div');thumb.className='asset-thumb';
 if(item.folder){const icon=document.createElement('span');icon.className='folder-icon';icon.textContent=iconOf('folder');thumb.append(icon);}
-else if(kind==='image'){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.alt='';img.src=urlOf(item.path);img.onerror=()=>{thumb.textContent=iconOf(kind);};thumb.append(img);}
+else if(kind==='image'){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.alt='';img.src=urlOf(item.thumbnail||item.path);img.onerror=()=>{thumb.textContent=iconOf(kind);};thumb.append(img);}
 else{thumb.textContent=extOf(item.name)==='zip'?'▣':iconOf(kind);}
 const info=document.createElement('div');info.className='asset-info';const name=document.createElement('div');name.className='asset-name';name.textContent=item.name;const meta=document.createElement('div');meta.className='asset-meta';meta.textContent=item.folder?'フォルダ':formatSize(item.size)+' · '+extOf(item.name).toUpperCase()+(state.query?' · '+item.path:'');
 info.append(name,meta);card.append(thumb,info);
-if(item.folder){const count=document.createElement('span');count.className='asset-meta';count.textContent=state.files.filter(f=>f.path.startsWith(item.path)).length+'件';card.append(count);card.onclick=()=>{state.path=item.path;render();};}
+if(item.folder){const count=document.createElement('span');count.className='asset-meta';count.textContent=state.files.filter(f=>f.path.startsWith(item.path)).length+'件';card.append(count);card.onclick=()=>navigate(item.path);}
 else card.onclick=()=>preview(item);
 return card;
 }
@@ -163,7 +191,7 @@ const count=view.getUint16(end+10,true),centralOffset=view.getUint32(end+16,true
 for(let i=0;i<count;i++){
 if(view.getUint32(offset,true)!==0x02014b50)throw new Error('ZIPのファイル一覧が壊れているみたい。');
 const flags=view.getUint16(offset+8,true),method=view.getUint16(offset+10,true),compressedSize=view.getUint32(offset+20,true),size=view.getUint32(offset+24,true),nameLength=view.getUint16(offset+28,true),extraLength=view.getUint16(offset+30,true),commentLength=view.getUint16(offset+32,true),localOffset=view.getUint32(offset+42,true);
-const nameBytes=new Uint8Array(buffer,offset+46,nameLength),name=new TextDecoder('utf-8').decode(nameBytes);
+const nameBytes=new Uint8Array(buffer,offset+46,nameLength),name=(flags&0x800)?new TextDecoder('utf-8').decode(nameBytes):new TextDecoder('shift_jis').decode(nameBytes);
 if(!name.endsWith('/'))entries.push({name,flags,method,compressedSize,size,localOffset});
 offset+=46+nameLength+extraLength+commentLength;
 }
@@ -183,9 +211,10 @@ return await new Response(stream).blob();
 async function previewZip(file,url,host){
 host.replaceChildren();const status=document.createElement('p');status.textContent='ZIPを読み込んでいるよ…';host.append(status);
 try{
-if(file.size>50*1024*1024)throw new Error('スマホでの負荷を抑えるため、50MBを超えるZIPはここでは開けないよ。');
+if(file.size>100*1024*1024)throw new Error('スマホのメモリ保護のため、100MBを超えるZIPはここでは開けないよ。');
 const response=await fetch(url);if(!response.ok)throw new Error('ZIPファイルを取得できなかったよ。');
 const buffer=await response.arrayBuffer();const entries=parseZip(buffer).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+const expandedSize=entries.reduce((sum,entry)=>sum+entry.size,0);if(expandedSize>300*1024*1024)throw new Error('展開後の合計サイズが300MBを超えるZIPは、スマホのメモリ保護のため開けないよ。');
 host.replaceChildren();const summary=document.createElement('p');summary.textContent='中身 '+entries.length+' ファイル';host.append(summary);
 const list=document.createElement('div');list.className='asset-zip-list';host.append(list);
 if(!entries.length){list.textContent='このZIPは空みたい。';return;}
@@ -196,7 +225,6 @@ button.onclick=async()=>{
 if(zipObjectUrl){URL.revokeObjectURL(zipObjectUrl);zipObjectUrl='';}
 const ext=extOf(entry.name),isImage=imageExt.includes(ext),isText=docExt.includes(ext),isAudio=audioExt.includes(ext),isVideo=videoExt.includes(ext);
 if(!isImage&&!isText&&!isAudio&&!isVideo){const blob=await extractZipEntry(entry,buffer);zipObjectUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=zipObjectUrl;a.download=entry.name.split('/').pop();a.textContent='このファイルをダウンロード';a.className='asset-btn primary';host.prepend(a);return;}
-if(entry.size>5*1024*1024){alert('5MBを超えるファイルはプレビューできないよ。');return;}
 const blob=await extractZipEntry(entry,buffer);zipObjectUrl=URL.createObjectURL(blob);let preview;
 if(isImage){preview=document.createElement('img');preview.src=zipObjectUrl;preview.alt=entry.name;preview.style.cssText='max-width:100%;max-height:42vh;object-fit:contain';}
 else if(isText){preview=document.createElement('pre');preview.textContent=await blob.text();preview.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:38vh;overflow:auto';}
@@ -228,6 +256,7 @@ $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter
 $('viewBtn').onclick=()=>{state.view=state.view==='grid'?'list':'grid';$('viewBtn').textContent=state.view==='grid'?'リスト表示':'グリッド表示';render();};
 $('refreshBtn').onclick=()=>loadFiles(true);
 $('sortSelect').addEventListener('change',e=>{state.sort=e.target.value;state.page=1;render();});
+window.addEventListener('popstate',()=>{state.path=routePath();if(!state.folders.includes(state.path))state.path=ROOT;state.page=1;render();});
 loadFiles();
 })();
 </script>
