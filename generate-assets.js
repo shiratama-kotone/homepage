@@ -6,6 +6,7 @@ const { execFileSync } = require("child_process");
 const ROOT = __dirname;
 const ASSET_DIR = path.join(ROOT, "assets");
 const OUTPUT = path.join(ASSET_DIR, "manifest.json");
+const REDIRECTS_OUTPUT = path.join(ROOT, "_redirects");
 const THUMB_DIR = path.join(ASSET_DIR, "thumbnails");
 const IMAGE_EXT = new Set(["png", "jpg", "jpeg", "gif", "webp", "avif", "svg", "bmp"]);
 
@@ -90,8 +91,21 @@ async function main() {
     "utf8"
   );
 
+  const folders = new Set();
+  for (const file of files) {
+    const parts = file.path.split("/");
+    for (let i = 1; i < parts.length - 1; i++) {
+      folders.add("/assets/" + parts.slice(1, i + 1).join("/") + "/");
+    }
+  }
+
+  const redirects = [...folders].sort().map(folder =>
+    folder + " /assets/index.html 200!"
+  );
+  fs.writeFileSync(REDIRECTS_OUTPUT, redirects.join("\n") + "\n", "utf8");
+
   const thumbnails = files.filter(file => file.thumbnail).length;
-  console.log("Asset manifest generated: " + files.length + " files, " + thumbnails + " thumbnails.");
+  console.log("Asset manifest generated: " + files.length + " files, " + thumbnails + " thumbnails, " + redirects.length + " folder routes.");
 }
 
 main().catch(error => {
