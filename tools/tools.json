@@ -130,5 +130,11 @@
     "desc": "2つの文章の追加・削除・変更された行を比較。",
     "category": "文章",
     "url": "/tools/useful/text-diff.html"
+  },
+  {
+    "title": "QRコード生成ツール",
+    "desc": "URL・Wi-Fi・連絡先などをQRコード化。色・形・ロゴをカスタマイズしてPNG・SVGで保存。",
+    "category": "便利",
+    "url": "/tools/useful/qr-generator.html"
   }
 ]

@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="URL・テキスト・Wi-Fi・連絡先などをQRコードに変換。色や形、ロゴをカスタマイズしてPNG・SVGで保存できます。">
+<link rel="canonical" href="https://homepage.shiratama-kotone.jp/tools/useful/qr-generator.html">
+<link rel="icon" href="/assets/favicon.ico">
+<title>QRコード生成ツール</title>
+<link rel="stylesheet" href="/style/style.css">
+<style>
+.qr-tool{max-width:1050px;margin:auto}.qr-tool .panel{padding:16px;margin:14px 0;border:1px solid var(--border);border-radius:14px;background:var(--card)}
+.qr-tool input,.qr-tool select,.qr-tool textarea{box-sizing:border-box;width:100%;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit;margin:6px 0 12px}
+.qr-tool textarea{min-height:90px;resize:vertical}.qr-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.qr-grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+.qr-tool label{display:block;font-size:.92rem;font-weight:600}.qr-tool .hint{font-size:.84rem;color:var(--muted);line-height:1.6}.qr-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.qr-actions button,.qr-tool button{padding:10px 14px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);cursor:pointer;font:inherit}
+.qr-tool button.primary{background:var(--link);color:white;border-color:var(--link)}.qr-tool button:disabled{opacity:.45;cursor:not-allowed}
+.qr-preview{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;min-height:330px;padding:18px;border:1px dashed var(--border);border-radius:12px;background:var(--bg)}
+#qrCanvas{display:block;width:min(100%,320px);height:auto;image-rendering:pixelated;border-radius:4px;background:white}
+.qr-preview .empty{color:var(--muted);text-align:center}.qr-status{min-height:1.5em;color:var(--muted);font-size:.88rem}
+.qr-tabs{display:flex;flex-wrap:wrap;gap:7px;margin:8px 0 14px}.qr-tabs button[aria-pressed=true]{background:var(--link);color:#fff;border-color:var(--link)}
+.qr-check{display:flex!important;align-items:center;gap:8px;font-weight:400!important}.qr-check input{width:auto;margin:0}
+.qr-color{height:44px;padding:4px!important}.qr-logo-preview{max-width:90px;max-height:90px;object-fit:contain;border:1px solid var(--border);border-radius:8px;padding:4px}
+.qr-range{display:flex;align-items:center;gap:10px}.qr-range input{flex:1}.qr-range output{min-width:3.5em;text-align:right;font-variant-numeric:tabular-nums}
+.qr-details summary{cursor:pointer;font-weight:650;padding:4px 0}.qr-details{margin-top:12px}
+@media(max-width:650px){.qr-grid,.qr-grid.three{grid-template-columns:1fr}.qr-tool .panel{padding:12px}.qr-preview{min-height:270px}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-XGM94MF3RY');</script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+</head>
+<body>
+<div id="header"></div>
+<main class="content qr-tool">
+<h1>QRコード生成ツール</h1>
+<p class="tool-back"><a href="/tools/index.html">← ツール一覧に戻る</a></p>
+<p>いろいろな情報をQRコードに変換。色・形・ロゴをカスタマイズして保存できるよ。</p>
+<section class="panel">
+<h2>1. 内容を入力</h2>
+<div class="qr-tabs" id="typeTabs" aria-label="QRコードの種類">
+<button type="button" data-type="text" aria-pressed="true">テキスト / URL</button><button type="button" data-type="wifi" aria-pressed="false">Wi-Fi</button><button type="button" data-type="email" aria-pressed="false">メール</button><button type="button" data-type="tel" aria-pressed="false">電話</button><button type="button" data-type="sms" aria-pressed="false">SMS</button><button type="button" data-type="vcard" aria-pressed="false">連絡先</button>
+</div>
+<div id="fields"></div>
+<p class="hint">入力した内容はこのブラウザ内でQRコードに変換するよ。パスワードなどを含むQRコードの取り扱いには注意してね。</p>
+</section>
+<section class="panel">
+<h2>2. デザイン</h2>
+<div class="qr-grid">
+<div><label for="fg">コードの色</label><input class="qr-color" id="fg" type="color" value="#191522"></div>
+<div><label for="bg">背景色</label><input class="qr-color" id="bg" type="color" value="#ffffff"></div>
+<div><label for="gradient">グラデーションの終点</label><input class="qr-color" id="gradient" type="color" value="#e58aa8"></div>
+<div><label for="level">誤り訂正レベル</label><select id="level"><option value="L">L（約7%）</option><option value="M">M（約15%）</option><option value="Q">Q（約25%）</option><option value="H" selected>H（約30%・ロゴ向け）</option></select></div>
+<div><label for="size">画像サイズ</label><select id="size"><option>256</option><option selected>512</option><option>768</option><option>1024</option><option>1536</option></select></div>
+<div><label for="margin">余白（セル）</label><div class="qr-range"><input id="margin" type="range" min="1" max="8" value="4"><output id="marginValue">4</output></div></div>
+<div><label for="dots">ドットの形</label><select id="dots"><option value="square">四角</option><option value="rounded" selected>角丸</option><option value="dots">ドット</option></select></div>
+<div><label for="gradientMode">色の塗り方</label><select id="gradientMode"><option value="solid">単色</option><option value="linear" selected>グラデーション</option></select></div>
+</div>
+<details class="qr-details"><summary>ロゴ・追加設定</summary>
+<div class="qr-grid">
+<div><label for="logo">中央にロゴを配置</label><input id="logo" type="file" accept="image/png,image/jpeg,image/webp"><p class="hint">PNG / JPEG / WebP。中央に配置するため誤り訂正Hを推奨。</p><img id="logoPreview" class="qr-logo-preview" alt="ロゴプレビュー" hidden><button type="button" id="removeLogo">ロゴを削除</button></div>
+<div><label for="logoScale">ロゴの大きさ</label><div class="qr-range"><input id="logoScale" type="range" min="10" max="24" value="18"><output id="logoScaleValue">18%</output></div><label class="qr-check"><input id="logoPlate" type="checkbox" checked> ロゴの後ろに白い背景を付ける</label></div>
+<div><label class="qr-check"><input id="transparent" type="checkbox"> 背景を透明にする（PNG）</label><label class="qr-check"><input id="eyeStyle" type="checkbox" checked> 角の目を見やすく描画する</label></div>
+<div><label for="filename">保存ファイル名</label><input id="filename" value="qrcode" maxlength="60"></div>
+</div>
+</details>
+<div class="qr-actions"><button type="button" class="primary" id="generate">QRコードを生成</button><button type="button" id="resetDesign">デザインを初期化</button></div>
+<p class="qr-status" id="status" aria-live="polite">内容を入力すると自動で生成されるよ。</p>
+</section>
+<section class="panel">
+<h2>3. プレビュー・保存</h2>
+<div class="qr-preview"><canvas id="qrCanvas" width="512" height="512" aria-label="生成されたQRコード"></canvas><p class="empty" id="empty">ここにQRコードが表示されるよ。</p></div>
+<div class="qr-actions"><button class="primary" id="png" disabled>PNGで保存</button><button id="svg" disabled>SVGで保存</button><button id="copy" disabled>画像をコピー</button></div>
+<p class="hint">印刷する場合は大きめのサイズを選び、読み取りテストをしてから使ってね。ロゴや装飾によって読み取りにくくなることがあるよ。</p>
+</section>
+</main>
+<div id="footer"></div>
+<script src="/script/script.js"></script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const fields=$('fields'),canvas=$('qrCanvas'),ctx=canvas.getContext('2d');
+let type='text',matrix=null,logoImage=null,rawLogo='';
+const templates={
+text:[['data','テキストまたはURL','textarea','https://example.com']],
+wifi:[['ssid','ネットワーク名（SSID）','text',''],['password','パスワード','password',''],['security','セキュリティ','select','WPA'],['hidden','ステルスSSID','checkbox','']],
+email:[['address','メールアドレス','email',''],['subject','件名','text',''],['body','本文','textarea','']],
+tel:[['number','電話番号','tel','']],
+sms:[['number','電話番号','tel',''],['body','メッセージ','textarea','']],
+vcard:[['name','名前','text',''],['phone','電話番号','tel',''],['email','メールアドレス','email',''],['org','会社・所属','text',''],['url','Webサイト','url',''],['address','住所','text','']]
+};
+function renderFields(){
+fields.replaceChildren();
+for(const [id,label,kind,placeholder] of templates[type]){
+const wrap=document.createElement('div'),lab=document.createElement('label');lab.htmlFor='f_'+id;lab.textContent=label;wrap.append(lab);
+let el;
+if(kind==='textarea'){el=document.createElement('textarea');el.rows=3;}
+else if(kind==='select'){el=document.createElement('select');[['WPA','WPA / WPA2 / WPA3'],['WEP','WEP'],['nopass','暗号化なし']].forEach(([v,t])=>{const o=document.createElement('option');o.value=v;o.textContent=t;el.append(o);});}
+else if(kind==='checkbox'){el=document.createElement('input');el.type='checkbox';}
+else{el=document.createElement('input');el.type=kind;el.placeholder=placeholder;}
+el.id='f_'+id;el.dataset.field=id;wrap.append(el);fields.append(wrap);
+}
+fields.querySelectorAll('input,textarea,select').forEach(el=>el.addEventListener('input',debouncedGenerate));
+}
+function val(id){const e=$('f_'+id);return e?(e.type==='checkbox'?e.checked:e.value.trim()):'';}
+function payload(){
+switch(type){
+case'text':return val('data');
+case'wifi':{const esc=s=>String(s).replace(/([\\;,:"])/g,'\\$1');return 'WIFI:T:'+val('security')+';S:'+esc(val('ssid'))+';P:'+esc(val('password'))+';H:'+(val('hidden')?'true':'false')+';;';}
+case'email':return 'mailto:'+val('address')+'?subject='+encodeURIComponent(val('subject'))+'&body='+encodeURIComponent(val('body'));
+case'tel':return 'tel:'+val('number');
+case'sms':return 'SMSTO:'+val('number')+':'+val('body');
+case'vcard':return ['BEGIN:VCARD','VERSION:3.0','FN:'+val('name'),val('org')?'ORG:'+val('org'):'',val('phone')?'TEL;TYPE=CELL:'+val('phone'):'',val('email')?'EMAIL:'+val('email'):'',val('url')?'URL:'+val('url'):'',val('address')?'ADR;TYPE=HOME:;;'+val('address')+';;;;':'','END:VCARD'].filter(Boolean).join('\r\n');
+}
+}
+function roundRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);c.fill();}
+function finder(c,x,y,cell,color,style){
+const s=7*cell;c.fillStyle=color;
+if(style==='dots'){c.beginPath();c.arc(x+s/2,y+s/2,s/2,0,Math.PI*2);c.fill();c.fillStyle='#fff';c.beginPath();c.arc(x+s/2,y+s/2,s*.34,0,Math.PI*2);c.fill();c.fillStyle=color;c.beginPath();c.arc(x+s/2,y+s/2,s*.17,0,Math.PI*2);c.fill();return;}
+roundRect(c,x,y,s,s,style==='rounded'?cell*1.1:0);c.fillStyle='#fff';roundRect(c,x+cell,y+cell,s-2*cell,s-2*cell,style==='rounded'?cell*.7:0);c.fillStyle=color;roundRect(c,x+2*cell,y+2*cell,3*cell,3*cell,style==='rounded'?cell*.5:0);
+}
+function render(){
+const data=payload();if(!data){matrix=null;ctx.clearRect(0,0,canvas.width,canvas.height);$('empty').hidden=false;$('png').disabled=$('svg').disabled=$('copy').disabled=true;$('status').textContent='内容を入力してね。';return;}
+try{
+const qr=qrcode(0,$('level').value);qr.addData(data,'Byte');qr.make();
+const n=qr.getModuleCount(),margin=Number($('margin').value),size=Number($('size').value),total=n+margin*2,cell=size/total;
+canvas.width=size;canvas.height=size;ctx.clearRect(0,0,size,size);
+const transparent=$('transparent').checked,fg=$('fg').value,bg=$('bg').value,style=$('dots').value;
+if(!transparent){ctx.fillStyle=bg;ctx.fillRect(0,0,size,size);}
+let fill=fg;if($('gradientMode').value==='linear'){fill=ctx.createLinearGradient(0,0,size,size);fill.addColorStop(0,fg);fill.addColorStop(1,$('gradient').value);}
+ctx.fillStyle=fill;
+for(let r=0;r<n;r++)for(let c=0;c<n;c++){
+if(!qr.isDark(r,c))continue;
+const inFinder=(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);if(inFinder)continue;
+const x=(c+margin)*cell,y=(r+margin)*cell;
+if(style==='dots'){ctx.beginPath();ctx.arc(x+cell/2,y+cell/2,cell*.43,0,Math.PI*2);ctx.fill();}
+else if(style==='rounded')roundRect(ctx,x+cell*.04,y+cell*.04,cell*.92,cell*.92,cell*.28);
+else ctx.fillRect(x,y,Math.ceil(cell),Math.ceil(cell));
+}
+if($('eyeStyle').checked){finder(ctx,margin*cell,margin*cell,cell,fg,style);finder(ctx,(margin+n-7)*cell,margin*cell,cell,fg,style);finder(ctx,margin*cell,(margin+n-7)*cell,cell,fg,style);}
+if(logoImage){
+const max=size*Number($('logoScale').value)/100,w=Math.min(max,logoImage.width),h=w*logoImage.height/logoImage.width,x=(size-w)/2,y=(size-h)/2,pad=size*.025;
+if($('logoPlate').checked){ctx.fillStyle=transparent?'#fff':bg;roundRect(ctx,x-pad,y-pad,w+pad*2,h+pad*2,size*.018);}
+ctx.drawImage(logoImage,x,y,w,h);
+}
+matrix={qr,n,margin,size,cell,data,fillStart:fg,fillEnd:$('gradient').value,style,transparent,bg};
+$('empty').hidden=true;$('png').disabled=$('svg').disabled=$('copy').disabled=false;
+$('status').textContent='生成できたよ。データ '+data.length+' 文字 / QR '+n+' × '+n+' セル';
+}catch(e){matrix=null;$('status').textContent='生成できなかったよ。内容を短くするか、誤り訂正レベルを下げてみて。 ('+e.message+')';$('png').disabled=$('svg').disabled=$('copy').disabled=true;}
+}
+let timer;function debouncedGenerate(){clearTimeout(timer);timer=setTimeout(render,180);}
+$('typeTabs').addEventListener('click',e=>{const b=e.target.closest('button[data-type]');if(!b)return;type=b.dataset.type;$('typeTabs').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));renderFields();render();});
+['fg','bg','gradient','level','size','margin','dots','gradientMode','transparent','eyeStyle','logoScale','logoPlate'].forEach(id=>$(id).addEventListener('input',()=>{if(id==='margin')$('marginValue').value=$(id).value;if(id==='logoScale')$('logoScaleValue').value=$(id).value+'%';debouncedGenerate();}));
+$('generate').onclick=render;
+$('resetDesign').onclick=()=>{ $('fg').value='#191522';$('bg').value='#ffffff';$('gradient').value='#e58aa8';$('level').value='H';$('size').value='512';$('margin').value='4';$('marginValue').value='4';$('dots').value='rounded';$('gradientMode').value='linear';$('transparent').checked=false;$('eyeStyle').checked=true;$('logoScale').value='18';$('logoScaleValue').value='18%';$('logoPlate').checked=true;render();};
+$('logo').addEventListener('change',e=>{const file=e.target.files[0];if(!file)return;if(file.size>5*1024*1024){$('status').textContent='ロゴ画像は5MB以下にしてね。';e.target.value='';return;}const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{logoImage=img;rawLogo=reader.result;$('logoPreview').src=rawLogo;$('logoPreview').hidden=false;render();};img.src=reader.result;};reader.readAsDataURL(file);});
+$('removeLogo').onclick=()=>{logoImage=null;rawLogo='';$('logo').value='';$('logoPreview').hidden=true;render();};
+function filename(ext){let s=$('filename').value.trim().replace(/[^a-zA-Z0-9ぁ-んァ-ヶ一-龠_-]/g,'_').slice(0,60);return (s||'qrcode')+'.'+ext;}
+function save(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);}
+$('png').onclick=()=>canvas.toBlob(b=>b&&save(b,filename('png')),'image/png');
+$('copy').onclick=async()=>{try{const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);$('status').textContent='画像をクリップボードにコピーしたよ。';}catch(e){$('status').textContent='画像コピーに対応していない環境みたい。PNG保存を使ってね。';}};
+$('svg').onclick=()=>{
+if(!matrix)return;const {qr,n,margin,size,cell,style,transparent,bg,fillStart,fillEnd}=matrix,parts=[];
+if(!transparent)parts.push('<rect width="'+size+'" height="'+size+'" fill="'+bg+'"/>');
+const defs='<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="'+fillStart+'"/><stop offset="1" stop-color="'+fillEnd+'"/></linearGradient></defs>';
+let paths='';for(let r=0;r<n;r++)for(let c=0;c<n;c++){if(!qr.isDark(r,c))continue;const inFinder=(r<7&&c<7)||(r<7&&c>=n-7)||(r>=n-7&&c<7);if(inFinder)continue;const x=(c+margin)*cell,y=(r+margin)*cell;if(style==='dots')paths+='<circle cx="'+(x+cell/2)+'" cy="'+(y+cell/2)+'" r="'+(cell*.43)+'"/>';else if(style==='rounded')paths+='<rect x="'+(x+cell*.04)+'" y="'+(y+cell*.04)+'" width="'+(cell*.92)+'" height="'+(cell*.92)+'" rx="'+(cell*.28)+'"/>';else paths+='<rect x="'+x+'" y="'+y+'" width="'+cell+'" height="'+cell+'"/>';}
+const eye=(x,y)=>'<path d="M'+x+' '+(y+cell*7)+'V'+(y+cell)+'Q'+x+' '+y+' '+(x+cell)+' '+y+'H'+(x+cell*6)+'Q'+(x+cell*7)+' '+y+' '+(x+cell*7)+' '+(y+cell)+'V'+(y+cell*6)+'Q'+(x+cell*7)+' '+(y+cell*7)+' '+(x+cell*6)+' '+(y+cell*7)+'Z" fill="url(#g)"/><path d="M'+(x+cell)+' '+(y+cell*6)+'V'+(y+cell*2)+'Q'+(x+cell)+' '+(y+cell)+' '+(x+cell*2)+' '+(y+cell)+'H'+(x+cell*5)+'Q'+(x+cell*6)+' '+(y+cell)+' '+(x+cell*6)+' '+(y+cell*2)+'V'+(y+cell*5)+'Q'+(x+cell*6)+' '+(y+cell*6)+' '+(x+cell*5)+' '+(y+cell*6)+'Z" fill="'+(transparent?'#fff':bg)+'"/><rect x="'+(x+cell*2)+'" y="'+(y+cell*2)+'" width="'+(cell*3)+'" height="'+(cell*3)+'" rx="'+(style==='rounded'?cell*.5:0)+'" fill="url(#g)"/>';
+const eyes=$('eyeStyle').checked?eye(margin*cell,margin*cell)+eye((margin+n-7)*cell,margin*cell)+eye(margin*cell,(margin+n-7)*cell):'';
+let logo='';if(rawLogo){const img=rawLogo;const scale=Number($('logoScale').value)/100,w=size*scale,h=w;logo='<image href="'+img+'" x="'+(size-w)/2+'" y="'+(size-h)/2+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMid meet"/>';}
+const svgText='<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'">'+defs+parts.join('')+'<g fill="url(#g)">'+paths+'</g>'+eyes+logo+'</svg>';
+save(new Blob([svgText],{type:'image/svg+xml;charset=utf-8'}),filename('svg'));
+};
+renderFields();render();
+})();
+</script>
+</body>
+</html>
