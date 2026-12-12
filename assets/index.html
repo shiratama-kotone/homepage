@@ -224,6 +224,22 @@ async function extractZipEntry(entry,buffer){
  return await new Response(stream).blob();
 }
 
+function decodeTextAuto(buffer){
+ const bytes=new Uint8Array(buffer),has=(...sig)=>sig.every((v,i)=>bytes[i]===v);
+ const decode=(label,opts={})=>new TextDecoder(label,opts).decode(bytes);
+ if(has(0xef,0xbb,0xbf))return{text:decode('utf-8',{ignoreBOM:false}),encoding:'UTF-8（BOM）'};
+ if(has(0xff,0xfe))return{text:decode('utf-16le'),encoding:'UTF-16 LE'};
+ if(has(0xfe,0xff))return{text:decode('utf-16be'),encoding:'UTF-16 BE'};
+ if(bytes.some((v,i)=>v===0x1b&&[0x24,0x28].includes(bytes[i+1])))return{text:decode('iso-2022-jp'),encoding:'ISO-2022-JP'};
+ let zeroEven=0,zeroOdd=0;for(let i=0;i<bytes.length;i++)if(bytes[i]===0)(i%2?zeroOdd++:zeroEven++);
+ if(bytes.length>4&&zeroOdd/bytes.length>.2)return{text:decode('utf-16le'),encoding:'UTF-16 LE（推定）'};
+ if(bytes.length>4&&zeroEven/bytes.length>.2)return{text:decode('utf-16be'),encoding:'UTF-16 BE（推定）'};
+ try{return{text:decode('utf-8',{fatal:true}),encoding:'UTF-8'};}catch{}
+ const candidates=['shift_jis','euc-jp'];let best=null;
+ for(const label of candidates){try{const text=decode(label,{fatal:true});let japanese=0,other=0;for(const ch of text){const cp=ch.codePointAt(0);if((cp>=0x3040&&cp<=0x30ff)||(cp>=0x3400&&cp<=0x9fff)||(cp>=0xff66&&cp<=0xff9f))japanese++;else if(cp<0x20&&!['\n','\r','\t'].includes(ch))other++;}const score=japanese*4-other*12;if(!best||score>best.score)best={text,encoding:label==='shift_jis'?'Shift_JIS':'EUC-JP',score};}catch{}}
+ if(best)return{text:best.text,encoding:best.encoding+'（推定）'};
+ return{text:decode('utf-8'),encoding:'UTF-8（置換あり）'};
+}
 let zipObjectUrls=[],zipPreviewRequest=0;
 function clearZipObjectUrls(){for(const u of zipObjectUrls)URL.revokeObjectURL(u);zipObjectUrls=[];}
 function keepZipUrl(blob){const u=URL.createObjectURL(blob);zipObjectUrls.push(u);return u;}
@@ -269,7 +285,7 @@ async function previewZip(file,url,host){
      if(!isImage&&!isText&&!isAudio&&!isVideo){const a=document.createElement('a');a.href=keepZipUrl(blob);a.download=entry.name.split('/').pop();a.textContent='このファイルをダウンロード';a.className='asset-btn primary';pane.append(a);return;}
      const objectUrl=keepZipUrl(blob);
      if(isImage){const img=document.createElement('img');img.src=objectUrl;img.alt=entry.name;pane.append(img);}
-     else if(isText){const pre=document.createElement('pre');const text=await blob.text();if(request!==zipPreviewRequest)return;pre.textContent=text.slice(0,100000);if(entry.size>100000)pre.textContent+='\n\n…（長いため省略）';pane.append(pre);}
+     else if(isText){const pre=document.createElement('pre');const decoded=decodeTextAuto(await blob.arrayBuffer());if(request!==zipPreviewRequest)return;pre.textContent=decoded.text.slice(0,100000);if(entry.size>100000)pre.textContent+='\n\n…（長いため省略）';const note=document.createElement('small');note.textContent='文字コード: '+decoded.encoding;note.style.color='var(--muted)';pane.append(note,pre);}
      else if(isAudio){const audio=document.createElement('audio');audio.controls=true;audio.src=objectUrl;pane.append(audio);}
      else{const video=document.createElement('video');video.controls=true;video.src=objectUrl;video.style.maxWidth='100%';pane.append(video);}
     }catch(error){pane.replaceChildren();const msg=document.createElement('p');msg.textContent=error.message;pane.append(msg);}
@@ -289,7 +305,7 @@ else if(kind==='audio'){const audio=document.createElement('audio');audio.contro
 else if(kind==='video'){const video=document.createElement('video');video.controls=true;video.preload='metadata';video.src=url;host.append(video);}
 else if(ext==='pdf'){const frame=document.createElement('iframe');frame.src=url;frame.title=file.name;host.append(frame);}
 else if(fontExt.includes(ext)){const style=document.createElement('style'),family='asset-preview-font';style.textContent='@font-face{font-family:'+family+';src:url("'+url+'")}';host.append(style);const sample=document.createElement('div');sample.style.cssText='font-family:'+family+',sans-serif;font-size:clamp(24px,5vw,44px);overflow-wrap:anywhere;text-align:center';sample.textContent='Aa あいうえお 0123456789';host.append(sample);const hint=document.createElement('p');hint.textContent='フォントプレビュー';host.append(hint);}
-else if(docExt.includes(ext)){const pre=document.createElement('pre');pre.textContent='読み込み中…';host.append(pre);fetch(url).then(r=>{if(!r.ok)throw Error('読み込み失敗');return r.text();}).then(text=>{pre.textContent=text.slice(0,100000)+(text.length>100000?'\n\n…（長いため省略）':'');}).catch(()=>{pre.textContent='このファイルはプレビューできないみたい。別タブで開くかダウンロードしてね。';});}
+else if(docExt.includes(ext)){const pre=document.createElement('pre');pre.textContent='読み込み中…';host.append(pre);fetch(url).then(r=>{if(!r.ok)throw Error('読み込み失敗');return r.arrayBuffer();}).then(buffer=>{const decoded=decodeTextAuto(buffer);pre.textContent=decoded.text.slice(0,100000)+(decoded.text.length>100000?'\n\n…（長いため省略）':'');const note=document.createElement('p');note.className='asset-notice';note.textContent='自動判定した文字コード: '+decoded.encoding;host.insertBefore(note,pre);}).catch(()=>{pre.textContent='このファイルはプレビューできないみたい。別タブで開くかダウンロードしてね。';});}
 else{const msg=document.createElement('div');msg.style.textAlign='center';msg.textContent=iconOf(kind)+'\nこのファイル形式はプレビューに対応していないよ。';host.append(msg);}
 const dialog=$('previewDialog');if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
 }
