@@ -126,7 +126,7 @@
 <div class="asset-modal-body">
 <div class="asset-preview" id="previewContent"></div>
 <div class="asset-details" id="previewDetails"></div>
-<div class="asset-modal-actions"><a class="asset-btn primary" id="openFile" target="_blank" rel="noopener">別タブで開く</a><a class="asset-btn" id="downloadFile" download>ダウンロード</a></div>
+<div class="asset-modal-actions"><a class="asset-btn primary" id="openFile" target="_blank" rel="noopener">別タブで開く</a><a class="asset-btn" id="downloadFile" download>ダウンロード</a><button class="asset-btn" id="copyRelative" type="button">相対リンクをコピー</button><button class="asset-btn" id="copyAbsolute" type="button">絶対リンクをコピー</button></div>
 </div>
 </dialog>
 <div id="footer"></div>
@@ -294,10 +294,17 @@ async function previewZip(file,url,host){
   }
  }catch(error){host.replaceChildren();const msg=document.createElement('p');msg.textContent=error.message;host.append(msg);}
 }
+async function copyLink(value,label){
+ try{
+  if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(value);
+  else{const area=document.createElement('textarea');area.value=value;area.style.position='fixed';area.style.opacity='0';document.body.append(area);area.select();const ok=document.execCommand('copy');area.remove();if(!ok)throw new Error('copy failed');}
+  const button=label==='相対リンク' ? $('copyRelative') : $('copyAbsolute');const before=button.textContent;button.textContent='コピーしたよ！';setTimeout(()=>button.textContent=before,1400);
+ }catch{alert('コピーできなかったよ。ブラウザの権限を確認してね。');}
+}
 function preview(file){
 zipPreviewRequest++;clearZipObjectUrls();
 const url=urlOf(file.path),ext=extOf(file.name),kind=typeOf(file),host=$('previewContent');host.replaceChildren();$('previewTitle').textContent=file.name;$('previewDetails').textContent=file.path+' · '+formatSize(file.size)+' · '+(ext.toUpperCase()||'ファイル');
-$('openFile').href=url;$('downloadFile').href=url;$('downloadFile').download=file.name;
+$('openFile').href=url;$('downloadFile').href=url;$('downloadFile').download=file.name;$('copyRelative').onclick=()=>copyLink(url,'相対リンク');$('copyAbsolute').onclick=()=>copyLink(location.origin+url,'絶対リンク');
 if(ext==='zip'){previewZip(file,url,host);}
 else if(ext==='ico'){const request=zipPreviewRequest;fetch(url).then(r=>{if(!r.ok)throw Error('読み込み失敗');return r.blob();}).then(blob=>renderIco(blob,host,request)).catch(e=>{if(request===zipPreviewRequest)host.textContent=e.message;});}
 else if(kind==='image'){const img=document.createElement('img');img.src=url;img.alt=file.name;host.append(img);}
