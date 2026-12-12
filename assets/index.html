@@ -49,7 +49,7 @@
 .asset-preview pre{max-width:100%;width:100%;max-height:55vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font: .82rem/1.6 ui-monospace,monospace}
 .asset-details{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere;margin:12px 0}
 .asset-modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
-.asset-notice{font-size:.82rem;color:var(--muted);margin-top:10px}
+.asset-notice{font-size:.82rem;color:var(--muted);margin-top:10px}.asset-more{display:flex;justify-content:center;margin:16px 0}.asset-zip-list{display:flex;flex-direction:column;gap:6px;width:100%;max-height:42vh;overflow:auto}.asset-zip-item{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text);font:inherit;overflow-wrap:anywhere}.asset-zip-item small{color:var(--muted);white-space:nowrap}
 @media(max-width:620px){.asset-toolbar{grid-template-columns:1fr 1fr}.asset-toolbar input{grid-column:1/-1}.asset-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.asset-card{padding:8px}.asset-thumb{height:100px}.asset-list .asset-card{grid-template-columns:40px minmax(0,1fr) auto}.asset-list .asset-thumb{width:40px;height:38px}.asset-summary{align-items:flex-start;flex-direction:column}}
 </style>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script>
@@ -78,6 +78,7 @@
 </div>
 <div class="asset-summary"><span id="assetCount">ファイル一覧を取得中…</span><span id="sourceLabel">GitHubから取得</span></div>
 <div id="assetResults" class="asset-loading" aria-live="polite">ファイル一覧を読み込んでいるよ…</div>
+<div class="asset-more" id="assetMore"></div>
 <p class="asset-notice">一覧はサイトのビルド時に自動生成されるよ。assetsにファイルを追加して公開すると一覧にも反映されるよ。</p>
 </main>
 <dialog class="asset-modal" id="previewDialog">
@@ -95,7 +96,7 @@
 'use strict';
 const OWNER='shiratama-kotone',REPO='homepage',BRANCH='main',ROOT='assets/';
 const $=id=>document.getElementById(id);
-const state={files:[],folders:[],path:ROOT,filter:'all',query:'',view:'grid',sort:'name-asc',loading:false};
+const state={files:[],folders:[],path:ROOT,filter:'all',query:'',view:'grid',sort:'name-asc',loading:false,page:1,pageSize:48};
 const imageExt=['png','jpg','jpeg','gif','webp','avif','svg','ico','bmp'];
 const audioExt=['mp3','wav','ogg','oga','m4a','aac','flac'];
 const videoExt=['mp4','webm','ogv','mov'];
@@ -133,27 +134,84 @@ if(state.filter!=='all')files=files.filter(f=>typeOf(f)===state.filter);
 if(q)files=files.filter(f=>(f.name+' '+f.path).toLocaleLowerCase().includes(q));
 files.sort((a,b)=>state.sort==='name-desc'?b.name.localeCompare(a.name,'ja'):state.sort==='size-desc'?(b.size||0)-(a.size||0):state.sort==='size-asc'?(a.size||0)-(b.size||0):state.sort==='type'?typeOf(a).localeCompare(typeOf(b))||a.name.localeCompare(b.name,'ja'):a.name.localeCompare(b.name,'ja'));
 const visibleFolders=folders;
-$('assetCount').textContent=(visibleFolders.length+files.length)+' 件を表示'+(q?'（全フォルダから検索）':'');
+const entries=[...visibleFolders,...files];
+const total=entries.length,shown=entries.slice(0,state.page*state.pageSize);
+$('assetCount').textContent=total+' 件中 '+shown.length+' 件を表示'+(q?'（全フォルダから検索）':'');
 const host=$('assetResults');host.className=state.view==='grid'?'asset-grid':'asset-list';host.replaceChildren();
-for(const folder of visibleFolders)host.append(makeCard(folder));
-for(const file of files)host.append(makeCard(file));
-if(!visibleFolders.length&&!files.length){host.className='asset-empty';host.textContent=q?'一致するファイルが見つからなかったよ。':'このフォルダにはファイルがないよ。';}
+for(const entry of shown)host.append(makeCard(entry));
+const more=$('assetMore');more.replaceChildren();
+if(shown.length<total){const button=document.createElement('button');button.className='asset-btn';button.textContent='もっと読み込む（残り '+(total-shown.length)+' 件）';button.onclick=()=>{state.page++;render();};more.append(button);}
+if(!total){host.className='asset-empty';host.textContent=q?'一致するファイルが見つからなかったよ。':'このフォルダにはファイルがないよ。';}
 }
 function makeCard(item){
 const card=document.createElement('button');card.type='button';card.className='asset-card';const kind=item.folder?'folder':typeOf(item);const thumb=document.createElement('div');thumb.className='asset-thumb';
 if(item.folder){const icon=document.createElement('span');icon.className='folder-icon';icon.textContent=iconOf('folder');thumb.append(icon);}
-else if(kind==='image'){const img=document.createElement('img');img.loading='lazy';img.alt='';img.src=urlOf(item.path);img.onerror=()=>{thumb.textContent=iconOf(kind);};thumb.append(img);}
-else{thumb.textContent=iconOf(kind);}
+else if(kind==='image'){const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.fetchPriority='low';img.alt='';img.src=urlOf(item.path);img.onerror=()=>{thumb.textContent=iconOf(kind);};thumb.append(img);}
+else{thumb.textContent=extOf(item.name)==='zip'?'▣':iconOf(kind);}
 const info=document.createElement('div');info.className='asset-info';const name=document.createElement('div');name.className='asset-name';name.textContent=item.name;const meta=document.createElement('div');meta.className='asset-meta';meta.textContent=item.folder?'フォルダ':formatSize(item.size)+' · '+extOf(item.name).toUpperCase()+(state.query?' · '+item.path:'');
 info.append(name,meta);card.append(thumb,info);
 if(item.folder){const count=document.createElement('span');count.className='asset-meta';count.textContent=state.files.filter(f=>f.path.startsWith(item.path)).length+'件';card.append(count);card.onclick=()=>{state.path=item.path;render();};}
 else card.onclick=()=>preview(item);
 return card;
 }
+let zipObjectUrl='';
+function parseZip(buffer){
+const view=new DataView(buffer);let end=-1;
+for(let i=view.byteLength-22;i>=Math.max(0,view.byteLength-65557);i--){if(view.getUint32(i,true)===0x06054b50){end=i;break;}}
+if(end<0)throw new Error('ZIPの形式を読み取れなかったよ。');
+const count=view.getUint16(end+10,true),centralOffset=view.getUint32(end+16,true),entries=[];let offset=centralOffset;
+for(let i=0;i<count;i++){
+if(view.getUint32(offset,true)!==0x02014b50)throw new Error('ZIPのファイル一覧が壊れているみたい。');
+const flags=view.getUint16(offset+8,true),method=view.getUint16(offset+10,true),compressedSize=view.getUint32(offset+20,true),size=view.getUint32(offset+24,true),nameLength=view.getUint16(offset+28,true),extraLength=view.getUint16(offset+30,true),commentLength=view.getUint16(offset+32,true),localOffset=view.getUint32(offset+42,true);
+const nameBytes=new Uint8Array(buffer,offset+46,nameLength),name=new TextDecoder('utf-8').decode(nameBytes);
+if(!name.endsWith('/'))entries.push({name,flags,method,compressedSize,size,localOffset});
+offset+=46+nameLength+extraLength+commentLength;
+}
+return entries;
+}
+async function extractZipEntry(entry,buffer){
+if(entry.flags&1)throw new Error('暗号化されたZIPには対応していないよ。');
+const view=new DataView(buffer),offset=entry.localOffset;
+if(view.getUint32(offset,true)!==0x04034b50)throw new Error('ZIP内のファイルデータを読み取れなかったよ。');
+const nameLength=view.getUint16(offset+26,true),extraLength=view.getUint16(offset+28,true),start=offset+30+nameLength+extraLength,data=new Uint8Array(buffer,start,entry.compressedSize);
+if(entry.method===0)return new Blob([data]);
+if(entry.method!==8)throw new Error('このZIPの圧縮方式にはまだ対応していないよ。');
+if(typeof DecompressionStream==='undefined')throw new Error('このブラウザはZIPの展開に対応していないみたい。');
+const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+return await new Response(stream).blob();
+}
+async function previewZip(file,url,host){
+host.replaceChildren();const status=document.createElement('p');status.textContent='ZIPを読み込んでいるよ…';host.append(status);
+try{
+if(file.size>50*1024*1024)throw new Error('スマホでの負荷を抑えるため、50MBを超えるZIPはここでは開けないよ。');
+const response=await fetch(url);if(!response.ok)throw new Error('ZIPファイルを取得できなかったよ。');
+const buffer=await response.arrayBuffer();const entries=parseZip(buffer).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+host.replaceChildren();const summary=document.createElement('p');summary.textContent='中身 '+entries.length+' ファイル';host.append(summary);
+const list=document.createElement('div');list.className='asset-zip-list';host.append(list);
+if(!entries.length){list.textContent='このZIPは空みたい。';return;}
+for(const entry of entries){
+const button=document.createElement('button');button.type='button';button.className='asset-zip-item';
+const label=document.createElement('span');label.textContent='▤ '+entry.name;const size=document.createElement('small');size.textContent=formatSize(entry.size);button.append(label,size);
+button.onclick=async()=>{
+if(zipObjectUrl){URL.revokeObjectURL(zipObjectUrl);zipObjectUrl='';}
+const ext=extOf(entry.name),isImage=imageExt.includes(ext),isText=docExt.includes(ext),isAudio=audioExt.includes(ext),isVideo=videoExt.includes(ext);
+if(!isImage&&!isText&&!isAudio&&!isVideo){const blob=await extractZipEntry(entry,buffer);zipObjectUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=zipObjectUrl;a.download=entry.name.split('/').pop();a.textContent='このファイルをダウンロード';a.className='asset-btn primary';host.prepend(a);return;}
+if(entry.size>5*1024*1024){alert('5MBを超えるファイルはプレビューできないよ。');return;}
+const blob=await extractZipEntry(entry,buffer);zipObjectUrl=URL.createObjectURL(blob);let preview;
+if(isImage){preview=document.createElement('img');preview.src=zipObjectUrl;preview.alt=entry.name;preview.style.cssText='max-width:100%;max-height:42vh;object-fit:contain';}
+else if(isText){preview=document.createElement('pre');preview.textContent=await blob.text();preview.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:38vh;overflow:auto';}
+else if(isAudio){preview=document.createElement('audio');preview.controls=true;preview.src=zipObjectUrl;}
+else{preview=document.createElement('video');preview.controls=true;preview.src=zipObjectUrl;preview.style.maxWidth='100%';}
+host.prepend(preview);
+};list.append(button);
+}
+}catch(error){host.replaceChildren();const msg=document.createElement('p');msg.textContent=error.message;host.append(msg);}
+}
 function preview(file){
 const url=urlOf(file.path),ext=extOf(file.name),kind=typeOf(file),host=$('previewContent');host.replaceChildren();$('previewTitle').textContent=file.name;$('previewDetails').textContent=file.path+' · '+formatSize(file.size)+' · '+(ext.toUpperCase()||'ファイル');
 $('openFile').href=url;$('downloadFile').href=url;$('downloadFile').download=file.name;
-if(kind==='image'){const img=document.createElement('img');img.src=url;img.alt=file.name;host.append(img);}
+if(ext==='zip'){previewZip(file,url,host);}
+else if(kind==='image'){const img=document.createElement('img');img.src=url;img.alt=file.name;host.append(img);}
 else if(kind==='audio'){const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=url;host.append(audio);}
 else if(kind==='video'){const video=document.createElement('video');video.controls=true;video.preload='metadata';video.src=url;host.append(video);}
 else if(ext==='pdf'){const frame=document.createElement('iframe');frame.src=url;frame.title=file.name;host.append(frame);}
@@ -162,13 +220,14 @@ else if(docExt.includes(ext)){const pre=document.createElement('pre');pre.textCo
 else{const msg=document.createElement('div');msg.style.textAlign='center';msg.textContent=iconOf(kind)+'\nこのファイル形式はプレビューに対応していないよ。';host.append(msg);}
 const dialog=$('previewDialog');if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
 }
-$('closePreview').onclick=()=>{const d=$('previewDialog');if(d.close)d.close();else d.removeAttribute('open');};
+$('closePreview').onclick=()=>{if(zipObjectUrl){URL.revokeObjectURL(zipObjectUrl);zipObjectUrl='';}const d=$('previewDialog');if(d.close)d.close();else d.removeAttribute('open');};
 $('previewDialog').addEventListener('click',e=>{if(e.target===$('previewDialog'))$('previewDialog').close();});
-$('assetSearch').addEventListener('input',e=>{state.query=e.target.value.trim();render();});
-$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;state.filter=b.dataset.filter;$('filters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render();});
+$('previewDialog').addEventListener('close',()=>{if(zipObjectUrl){URL.revokeObjectURL(zipObjectUrl);zipObjectUrl='';}});
+$('assetSearch').addEventListener('input',e=>{state.query=e.target.value.trim();state.page=1;render();});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;state.filter=b.dataset.filter;state.page=1;$('filters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render();});
 $('viewBtn').onclick=()=>{state.view=state.view==='grid'?'list':'grid';$('viewBtn').textContent=state.view==='grid'?'リスト表示':'グリッド表示';render();};
 $('refreshBtn').onclick=()=>loadFiles(true);
-$('sortSelect').addEventListener('change',e=>{state.sort=e.target.value;render();});
+$('sortSelect').addEventListener('change',e=>{state.sort=e.target.value;state.page=1;render();});
 loadFiles();
 })();
 </script>
