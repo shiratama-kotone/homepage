@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="サイトで使用している画像・音声・フォント・ファイルを一覧表示。検索、プレビュー、ダウンロードができるアセットブラウザ。">
+<meta name="theme-color" content="#f7f7fb">
+<link rel="icon" href="/assets/favicon.ico">
+<link rel="stylesheet" href="/style/style.css">
+<title>アセットファイル | 透明なセカイ</title>
+<style>
+.asset-app{max-width:1100px;margin:auto}
+.asset-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:9px;align-items:center;margin:18px 0}
+.asset-toolbar input,.asset-toolbar select{margin:0;min-width:0}
+.asset-btn{width:auto;padding:9px 13px;border:1px solid var(--border);border-radius:10px;background:var(--card);color:var(--text);font:inherit;cursor:pointer}
+.asset-btn.active,.asset-btn.primary{background:var(--link);border-color:var(--link);color:white}
+.asset-crumbs{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:12px 0;color:var(--muted);font-size:.92rem}
+.asset-crumbs button{border:0;background:none;color:var(--link);padding:3px 5px;font:inherit;cursor:pointer}
+.asset-crumbs span{opacity:.65}
+.asset-filters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}
+.asset-filters button{padding:6px 11px;font-size:.85rem}
+.asset-summary{display:flex;justify-content:space-between;gap:10px;align-items:center;color:var(--muted);font-size:.86rem;margin:12px 0}
+.asset-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:12px}
+.asset-card{min-width:0;border:1px solid var(--border);border-radius:13px;background:var(--card);padding:10px;text-align:left;color:var(--text);cursor:pointer;transition:border-color .15s,transform .15s;display:flex;flex-direction:column;gap:8px}
+.asset-card:hover{border-color:var(--link);transform:translateY(-2px)}
+.asset-thumb{height:112px;border-radius:9px;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--muted);font-size:2.2rem}
+.asset-thumb img{width:100%;height:100%;object-fit:contain;margin:0;border-radius:0}
+.asset-thumb .folder-icon{font-size:2.8rem}
+.asset-name{font-size:.88rem;line-height:1.45;overflow-wrap:anywhere;font-weight:600}
+.asset-meta{font-size:.75rem;color:var(--muted);overflow-wrap:anywhere}
+.asset-list{display:flex;flex-direction:column;gap:5px}
+.asset-list .asset-card{display:grid;grid-template-columns:46px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 11px}
+.asset-list .asset-thumb{width:46px;height:42px;font-size:1.35rem}
+.asset-list .asset-thumb img{width:100%;height:100%;object-fit:contain}
+.asset-list .asset-info{min-width:0}
+.asset-list .asset-name{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.asset-list .asset-meta{white-space:nowrap}
+.asset-empty,.asset-loading{padding:45px 15px;text-align:center;color:var(--muted);border:1px dashed var(--border);border-radius:14px}
+.asset-error{padding:16px;border:1px solid #d88;border-radius:12px;background:var(--card);color:var(--text)}
+.asset-modal{width:min(900px,calc(100% - 24px));max-height:90vh;overflow:auto;border:1px solid var(--border);border-radius:16px;padding:0;background:var(--card);color:var(--text);box-shadow:0 20px 70px #0005}
+.asset-modal::backdrop{background:#0009}
+.asset-modal-head{position:sticky;top:0;background:var(--card);border-bottom:1px solid var(--border);padding:13px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:2}
+.asset-modal-head h2{font-size:1.05rem;overflow-wrap:anywhere;margin:0}
+.asset-modal-body{padding:16px}
+.asset-preview{min-height:190px;max-height:58vh;display:flex;align-items:center;justify-content:center;overflow:auto;background:var(--bg);border:1px solid var(--border);border-radius:12px;padding:12px}
+.asset-preview img{max-width:100%;max-height:54vh;width:auto;height:auto;object-fit:contain;margin:0}
+.asset-preview audio,.asset-preview video{max-width:100%;width:100%}
+.asset-preview iframe{width:100%;height:55vh;border:0;background:white}
+.asset-preview pre{max-width:100%;width:100%;max-height:55vh;overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere;font: .82rem/1.6 ui-monospace,monospace}
+.asset-details{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere;margin:12px 0}
+.asset-modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.asset-notice{font-size:.82rem;color:var(--muted);margin-top:10px}
+@media(max-width:620px){.asset-toolbar{grid-template-columns:1fr 1fr}.asset-toolbar input{grid-column:1/-1}.asset-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.asset-card{padding:8px}.asset-thumb{height:100px}.asset-list .asset-card{grid-template-columns:40px minmax(0,1fr) auto}.asset-list .asset-thumb{width:40px;height:38px}.asset-summary{align-items:flex-start;flex-direction:column}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-XGM94MF3RY');</script>
+</head>
+<body>
+<div id="header"></div>
+<main class="content asset-app">
+<h1>アセットファイル</h1>
+<p>このサイトで使っているファイルを探したり、プレビューしたりできるよ。</p>
+<div class="asset-toolbar">
+<input id="assetSearch" type="search" placeholder="ファイル名・拡張子で検索…" autocomplete="off" aria-label="ファイル検索">
+<select id="sortSelect" aria-label="並び替え"><option value="name-asc">名前順</option><option value="name-desc">名前順（逆）</option><option value="size-desc">サイズが大きい順</option><option value="size-asc">サイズが小さい順</option><option value="type">種類順</option></select>
+<button class="asset-btn" id="refreshBtn" type="button">更新</button>
+<button class="asset-btn" id="viewBtn" type="button" aria-label="表示形式を切り替え">リスト表示</button>
+</div>
+<nav class="asset-crumbs" id="breadcrumbs" aria-label="フォルダ階層"><span>読み込み中…</span></nav>
+<div class="asset-filters" id="filters">
+<button class="asset-btn active" data-filter="all" type="button">すべて</button>
+<button class="asset-btn" data-filter="image" type="button">画像</button>
+<button class="asset-btn" data-filter="audio" type="button">音声</button>
+<button class="asset-btn" data-filter="video" type="button">動画</button>
+<button class="asset-btn" data-filter="font" type="button">フォント</button>
+<button class="asset-btn" data-filter="document" type="button">文書</button>
+<button class="asset-btn" data-filter="other" type="button">その他</button>
+</div>
+<div class="asset-summary"><span id="assetCount">ファイル一覧を取得中…</span><span id="sourceLabel">GitHubから取得</span></div>
+<div id="assetResults" class="asset-loading" aria-live="polite">ファイル一覧を読み込んでいるよ…</div>
+<p class="asset-notice">一覧はサイトのビルド時に自動生成されるよ。assetsにファイルを追加して公開すると一覧にも反映されるよ。</p>
+</main>
+<dialog class="asset-modal" id="previewDialog">
+<div class="asset-modal-head"><h2 id="previewTitle">プレビュー</h2><button class="asset-btn" id="closePreview" type="button" aria-label="閉じる">閉じる</button></div>
+<div class="asset-modal-body">
+<div class="asset-preview" id="previewContent"></div>
+<div class="asset-details" id="previewDetails"></div>
+<div class="asset-modal-actions"><a class="asset-btn primary" id="openFile" target="_blank" rel="noopener">別タブで開く</a><a class="asset-btn" id="downloadFile" download>ダウンロード</a></div>
+</div>
+</dialog>
+<div id="footer"></div>
+<script src="/script/script.js"></script>
+<script>
+(()=>{
+'use strict';
+const OWNER='shiratama-kotone',REPO='homepage',BRANCH='main',ROOT='assets/';
+const $=id=>document.getElementById(id);
+const state={files:[],folders:[],path:ROOT,filter:'all',query:'',view:'grid',sort:'name-asc',loading:false};
+const imageExt=['png','jpg','jpeg','gif','webp','avif','svg','ico','bmp'];
+const audioExt=['mp3','wav','ogg','oga','m4a','aac','flac'];
+const videoExt=['mp4','webm','ogv','mov'];
+const fontExt=['ttf','otf','woff','woff2'];
+const docExt=['txt','md','json','csv','xml','html','htm','css','js','mjs','ts','yml','yaml','toml','log','license'];
+const extOf=name=>(name.split('.').pop()||'').toLowerCase();
+const typeOf=file=>{const e=extOf(file.name);if(imageExt.includes(e))return'image';if(audioExt.includes(e))return'audio';if(videoExt.includes(e))return'video';if(fontExt.includes(e))return'font';if(['pdf'].includes(e)||docExt.includes(e))return'document';return'other';};
+const iconOf=(kind)=>({image:'▧',audio:'♫',video:'▶',font:'Aa',document:'▤',other:'◇',folder:'📁'}[kind]||'◇');
+const formatSize=n=>{if(n==null)return'サイズ不明';if(n<1024)return n+' B';if(n<1048576)return(n/1024).toFixed(1)+' KB';return(n/1048576).toFixed(2)+' MB';};
+const urlOf=path=>'/'+path.split('/').map(encodeURIComponent).join('/');
+function makeFolderSet(files){const set=new Set([ROOT]);for(const f of files){const parts=f.path.split('/');for(let i=0;i<parts.length-1;i++){const p=parts.slice(0,i+1).join('/')+'/';if(p.startsWith(ROOT))set.add(p);}}return [...set].sort();}
+async function loadFiles(force=false){
+if(state.loading)return;state.loading=true;$('assetResults').className='asset-loading';$('assetResults').textContent='GitHubからファイル一覧を取得中…';$('assetCount').textContent='読み込み中…';
+try{
+const response=await fetch('/assets/manifest.json',{cache:'no-store'});
+if(!response.ok)throw new Error('ファイル一覧を読み込めなかったよ（HTTP '+response.status+'）。少し時間をおいて更新してね。');
+const data=await response.json();
+if(!Array.isArray(data.files))throw new Error('ファイル一覧の形式が正しくないみたい。');
+state.files=data.files.filter(x=>x.path.startsWith(ROOT)).map(x=>({path:x.path,name:x.name||x.path.split('/').pop(),size:x.size})).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+state.folders=makeFolderSet(state.files);state.path=ROOT;
+$('sourceLabel').textContent='自動更新 · '+(data.generatedAt?new Date(data.generatedAt).toLocaleString('ja-JP'):'最新');
+$('assetCount').textContent=state.files.length+' ファイル・'+Math.max(0,state.folders.length-1)+' フォルダ';
+render();
+}catch(error){$('assetResults').className='asset-error';$('assetResults').replaceChildren();const p=document.createElement('p');p.textContent=error.message;const b=document.createElement('button');b.className='asset-btn primary';b.textContent='もう一度読み込む';b.onclick=()=>loadFiles(true);$('assetResults').append(p,b);$('assetCount').textContent='一覧を取得できませんでした';}
+finally{state.loading=false;}
+}
+function renderCrumbs(){
+const nav=$('breadcrumbs');nav.replaceChildren();const parts=state.path.slice(ROOT.length).split('/').filter(Boolean);const root=document.createElement('button');root.textContent='assets';root.onclick=()=>{state.path=ROOT;render();};nav.append(root);
+let current=ROOT;for(const part of parts){const sep=document.createElement('span');sep.textContent='/';nav.append(sep);current+=part+'/';const b=document.createElement('button');b.textContent=part;b.onclick=()=>{state.path=current;render();};nav.append(b);}
+}
+function render(){
+renderCrumbs();const q=state.query.toLocaleLowerCase();const folders=q?[]:state.folders.filter(p=>p!==ROOT&&p.slice(0,-1).split('/').slice(0,-1).join('/')+'/'===state.path).map(p=>({folder:true,path:p,name:p.slice(0,-1).split('/').pop()}));
+let files=(q?state.files:state.files.filter(f=>f.path.slice(0,-f.name.length)===state.path)).slice();
+if(state.filter!=='all')files=files.filter(f=>typeOf(f)===state.filter);
+if(q)files=files.filter(f=>(f.name+' '+f.path).toLocaleLowerCase().includes(q));
+files.sort((a,b)=>state.sort==='name-desc'?b.name.localeCompare(a.name,'ja'):state.sort==='size-desc'?(b.size||0)-(a.size||0):state.sort==='size-asc'?(a.size||0)-(b.size||0):state.sort==='type'?typeOf(a).localeCompare(typeOf(b))||a.name.localeCompare(b.name,'ja'):a.name.localeCompare(b.name,'ja'));
+const visibleFolders=folders;
+$('assetCount').textContent=(visibleFolders.length+files.length)+' 件を表示'+(q?'（全フォルダから検索）':'');
+const host=$('assetResults');host.className=state.view==='grid'?'asset-grid':'asset-list';host.replaceChildren();
+for(const folder of visibleFolders)host.append(makeCard(folder));
+for(const file of files)host.append(makeCard(file));
+if(!visibleFolders.length&&!files.length){host.className='asset-empty';host.textContent=q?'一致するファイルが見つからなかったよ。':'このフォルダにはファイルがないよ。';}
+}
+function makeCard(item){
+const card=document.createElement('button');card.type='button';card.className='asset-card';const kind=item.folder?'folder':typeOf(item);const thumb=document.createElement('div');thumb.className='asset-thumb';
+if(item.folder){const icon=document.createElement('span');icon.className='folder-icon';icon.textContent=iconOf('folder');thumb.append(icon);}
+else if(kind==='image'){const img=document.createElement('img');img.loading='lazy';img.alt='';img.src=urlOf(item.path);img.onerror=()=>{thumb.textContent=iconOf(kind);};thumb.append(img);}
+else{thumb.textContent=iconOf(kind);}
+const info=document.createElement('div');info.className='asset-info';const name=document.createElement('div');name.className='asset-name';name.textContent=item.name;const meta=document.createElement('div');meta.className='asset-meta';meta.textContent=item.folder?'フォルダ':formatSize(item.size)+' · '+extOf(item.name).toUpperCase()+(state.query?' · '+item.path:'');
+info.append(name,meta);card.append(thumb,info);
+if(item.folder){const count=document.createElement('span');count.className='asset-meta';count.textContent=state.files.filter(f=>f.path.startsWith(item.path)).length+'件';card.append(count);card.onclick=()=>{state.path=item.path;render();};}
+else card.onclick=()=>preview(item);
+return card;
+}
+function preview(file){
+const url=urlOf(file.path),ext=extOf(file.name),kind=typeOf(file),host=$('previewContent');host.replaceChildren();$('previewTitle').textContent=file.name;$('previewDetails').textContent=file.path+' · '+formatSize(file.size)+' · '+(ext.toUpperCase()||'ファイル');
+$('openFile').href=url;$('downloadFile').href=url;$('downloadFile').download=file.name;
+if(kind==='image'){const img=document.createElement('img');img.src=url;img.alt=file.name;host.append(img);}
+else if(kind==='audio'){const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=url;host.append(audio);}
+else if(kind==='video'){const video=document.createElement('video');video.controls=true;video.preload='metadata';video.src=url;host.append(video);}
+else if(ext==='pdf'){const frame=document.createElement('iframe');frame.src=url;frame.title=file.name;host.append(frame);}
+else if(fontExt.includes(ext)){const style=document.createElement('style'),family='asset-preview-font';style.textContent='@font-face{font-family:'+family+';src:url("'+url+'")}';host.append(style);const sample=document.createElement('div');sample.style.cssText='font-family:'+family+',sans-serif;font-size:clamp(24px,5vw,44px);overflow-wrap:anywhere;text-align:center';sample.textContent='Aa あいうえお 0123456789';host.append(sample);const hint=document.createElement('p');hint.textContent='フォントプレビュー';host.append(hint);}
+else if(docExt.includes(ext)){const pre=document.createElement('pre');pre.textContent='読み込み中…';host.append(pre);fetch(url).then(r=>{if(!r.ok)throw Error('読み込み失敗');return r.text();}).then(text=>{pre.textContent=text.slice(0,100000)+(text.length>100000?'\n\n…（長いため省略）':'');}).catch(()=>{pre.textContent='このファイルはプレビューできないみたい。別タブで開くかダウンロードしてね。';});}
+else{const msg=document.createElement('div');msg.style.textAlign='center';msg.textContent=iconOf(kind)+'\nこのファイル形式はプレビューに対応していないよ。';host.append(msg);}
+const dialog=$('previewDialog');if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
+}
+$('closePreview').onclick=()=>{const d=$('previewDialog');if(d.close)d.close();else d.removeAttribute('open');};
+$('previewDialog').addEventListener('click',e=>{if(e.target===$('previewDialog'))$('previewDialog').close();});
+$('assetSearch').addEventListener('input',e=>{state.query=e.target.value.trim();render();});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;state.filter=b.dataset.filter;$('filters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render();});
+$('viewBtn').onclick=()=>{state.view=state.view==='grid'?'list':'grid';$('viewBtn').textContent=state.view==='grid'?'リスト表示':'グリッド表示';render();};
+$('refreshBtn').onclick=()=>loadFiles(true);
+$('sortSelect').addEventListener('change',e=>{state.sort=e.target.value;render();});
+loadFiles();
+})();
+</script>
+</body>
+</html>

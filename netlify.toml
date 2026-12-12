@@ -1,7 +1,7 @@
 "$schema" = "https://open-api.netlify.com/netlify.schema.json"
 
 [build]
-  command = "node generate-sitemap.js"
+  command = "node generate-sitemap.js && node generate-assets.js"
   publish = "."
 
 [[redirects]]
