@@ -50,6 +50,20 @@
 .asset-details{font-size:.85rem;color:var(--muted);overflow-wrap:anywhere;margin:12px 0}
 .asset-modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
 .asset-notice{font-size:.82rem;color:var(--muted);margin-top:10px}.asset-more{display:flex;justify-content:center;margin:16px 0}.asset-zip-list{display:flex;flex-direction:column;gap:6px;width:100%;max-height:42vh;overflow:auto}.asset-zip-item{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;width:100%;padding:9px 11px;border:1px solid var(--border);border-radius:9px;background:var(--card);color:var(--text);font:inherit;overflow-wrap:anywhere}.asset-zip-item small{color:var(--muted);white-space:nowrap}
+.asset-zip-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;width:100%;align-items:start}
+.asset-zip-list{max-height:52vh;padding:2px;box-sizing:border-box}
+.asset-zip-item{min-width:0}
+.asset-zip-item span{min-width:0;overflow-wrap:anywhere}
+.asset-zip-item.selected{border-color:var(--link);background:color-mix(in srgb,var(--link) 9%,var(--card))}
+.asset-zip-preview{min-width:0;min-height:130px;max-height:52vh;overflow:auto;border:1px solid var(--border);border-radius:11px;padding:12px;background:var(--bg);box-sizing:border-box}
+.asset-zip-preview:empty:before{content:'ファイルを選ぶと、ここにプレビューが表示されるよ';display:block;color:var(--muted);font-size:.85rem;text-align:center;padding:32px 8px}
+.asset-zip-preview img{max-width:100%;max-height:42vh;object-fit:contain}
+.asset-zip-preview pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:44vh;overflow:auto;margin:0;font:.8rem/1.55 ui-monospace,monospace}
+.asset-ico-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:12px;width:100%}
+.asset-ico-frame{display:flex;flex-direction:column;align-items:center;gap:7px;padding:10px;border:1px solid var(--border);border-radius:10px;background:var(--card);min-width:0}
+.asset-ico-frame img{width:100%;height:100px;object-fit:contain}
+.asset-ico-frame small{color:var(--muted);font-size:.78rem}
+@media(max-width:620px){.asset-zip-layout{grid-template-columns:minmax(0,1fr);gap:9px}.asset-zip-list{max-height:29dvh}.asset-zip-preview{min-height:145px;max-height:43dvh;padding:9px}.asset-zip-preview:empty:before{padding:22px 8px}.asset-ico-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.asset-ico-frame{padding:6px}.asset-ico-frame img{height:76px}.asset-ico-frame small{font-size:.7rem}}
 @media(max-width:620px){
 .asset-app{width:100%;max-width:100%;padding-left:0;padding-right:0}
 .asset-toolbar{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:7px}
@@ -129,7 +143,7 @@ const imageExt=['png','jpg','jpeg','gif','webp','avif','svg','ico','bmp'];
 const audioExt=['mp3','wav','ogg','oga','m4a','aac','flac'];
 const videoExt=['mp4','webm','ogv','mov'];
 const fontExt=['ttf','otf','woff','woff2'];
-const docExt=['txt','md','json','csv','xml','html','htm','css','js','mjs','ts','yml','yaml','toml','log','license'];
+const docExt=['txt','md','json','csv','xml','html','htm','css','js','mjs','ts','yml','yaml','toml','log','license','tja'];
 const extOf=name=>(name.split('.').pop()||'').toLowerCase();
 const typeOf=file=>{const e=extOf(file.name);if(imageExt.includes(e))return'image';if(audioExt.includes(e))return'audio';if(videoExt.includes(e))return'video';if(fontExt.includes(e))return'font';if(['pdf'].includes(e)||docExt.includes(e))return'document';return'other';};
 const iconOf=(kind)=>({image:'▧',audio:'♫',video:'▶',font:'Aa',document:'▤',other:'◇',folder:'📁'}[kind]||'◇');
@@ -182,63 +196,66 @@ if(item.folder){const count=document.createElement('span');count.className='asse
 else card.onclick=()=>preview(item);
 return card;
 }
-let zipObjectUrl='';
-function parseZip(buffer){
-const view=new DataView(buffer);let end=-1;
-for(let i=view.byteLength-22;i>=Math.max(0,view.byteLength-65557);i--){if(view.getUint32(i,true)===0x06054b50){end=i;break;}}
-if(end<0)throw new Error('ZIPの形式を読み取れなかったよ。');
-const count=view.getUint16(end+10,true),centralOffset=view.getUint32(end+16,true),entries=[];let offset=centralOffset;
-for(let i=0;i<count;i++){
-if(view.getUint32(offset,true)!==0x02014b50)throw new Error('ZIPのファイル一覧が壊れているみたい。');
-const flags=view.getUint16(offset+8,true),method=view.getUint16(offset+10,true),compressedSize=view.getUint32(offset+20,true),size=view.getUint32(offset+24,true),nameLength=view.getUint16(offset+28,true),extraLength=view.getUint16(offset+30,true),commentLength=view.getUint16(offset+32,true),localOffset=view.getUint32(offset+42,true);
-const nameBytes=new Uint8Array(buffer,offset+46,nameLength),name=(flags&0x800)?new TextDecoder('utf-8').decode(nameBytes):new TextDecoder('shift_jis').decode(nameBytes);
-if(!name.endsWith('/'))entries.push({name,flags,method,compressedSize,size,localOffset});
-offset+=46+nameLength+extraLength+commentLength;
-}
-return entries;
-}
-async function extractZipEntry(entry,buffer){
-if(entry.flags&1)throw new Error('暗号化されたZIPには対応していないよ。');
-const view=new DataView(buffer),offset=entry.localOffset;
-if(view.getUint32(offset,true)!==0x04034b50)throw new Error('ZIP内のファイルデータを読み取れなかったよ。');
-const nameLength=view.getUint16(offset+26,true),extraLength=view.getUint16(offset+28,true),start=offset+30+nameLength+extraLength,data=new Uint8Array(buffer,start,entry.compressedSize);
-if(entry.method===0)return new Blob([data]);
-if(entry.method!==8)throw new Error('このZIPの圧縮方式にはまだ対応していないよ。');
-if(typeof DecompressionStream==='undefined')throw new Error('このブラウザはZIPの展開に対応していないみたい。');
-const stream=new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
-return await new Response(stream).blob();
+let zipObjectUrls=[],zipPreviewRequest=0;
+function clearZipObjectUrls(){for(const u of zipObjectUrls)URL.revokeObjectURL(u);zipObjectUrls=[];}
+function keepZipUrl(blob){const u=URL.createObjectURL(blob);zipObjectUrls.push(u);return u;}
+async function renderIco(blob,host,request=null){
+ const buffer=await blob.arrayBuffer();if(request!==null&&request!==zipPreviewRequest)return;const view=new DataView(buffer),count=view.getUint16(4,true),grid=document.createElement('div');grid.className='asset-ico-grid';host.replaceChildren(grid);
+ if(view.getUint16(2,true)!==1||!count)throw new Error('ICOの画像一覧を読み取れなかったよ。');
+ for(let i=0;i<count;i++){
+  const off=6+i*16,w=view.getUint8(off)||256,h=view.getUint8(off+1)||256,size=view.getUint32(off+8,true),pos=view.getUint32(off+12,true),bytes=new Uint8Array(buffer,pos,size);
+  let frameBlob;
+  if(bytes[0]===0x89&&bytes[1]===0x50&&bytes[2]===0x4e&&bytes[3]===0x47)frameBlob=new Blob([bytes],{type:'image/png'});
+  else{
+   const dibSize=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength).getUint32(0,true),dib=bytes.slice();
+   const dv=new DataView(dib.buffer);dv.setInt32(8,h,true);
+   const bits=dv.getUint16(14,true),colors=dv.getUint32(32,true)||((bits<=8)?(1<<bits):0),pixelOffset=14+dibSize+colors*4;
+   const bmp=new ArrayBuffer(14+dib.length),bv=new DataView(bmp);bv.setUint8(0,0x42);bv.setUint8(1,0x4d);bv.setUint32(2,bmp.byteLength,true);bv.setUint32(10,pixelOffset,true);new Uint8Array(bmp,14).set(dib);
+   frameBlob=new Blob([bmp],{type:'image/bmp'});
+  }
+  const card=document.createElement('div');card.className='asset-ico-frame';const img=document.createElement('img');img.alt=w+'×'+h;img.src=keepZipUrl(frameBlob);const label=document.createElement('small');label.textContent=w+' × '+h;card.append(img,label);grid.append(card);
+ }
 }
 async function previewZip(file,url,host){
-host.replaceChildren();const status=document.createElement('p');status.textContent='ZIPを読み込んでいるよ…';host.append(status);
-try{
-if(file.size>100*1024*1024)throw new Error('スマホのメモリ保護のため、100MBを超えるZIPはここでは開けないよ。');
-const response=await fetch(url);if(!response.ok)throw new Error('ZIPファイルを取得できなかったよ。');
-const buffer=await response.arrayBuffer();const entries=parseZip(buffer).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
-const expandedSize=entries.reduce((sum,entry)=>sum+entry.size,0);if(expandedSize>300*1024*1024)throw new Error('展開後の合計サイズが300MBを超えるZIPは、スマホのメモリ保護のため開けないよ。');
-host.replaceChildren();const summary=document.createElement('p');summary.textContent='中身 '+entries.length+' ファイル';host.append(summary);
-const list=document.createElement('div');list.className='asset-zip-list';host.append(list);
-if(!entries.length){list.textContent='このZIPは空みたい。';return;}
-for(const entry of entries){
-const button=document.createElement('button');button.type='button';button.className='asset-zip-item';
-const label=document.createElement('span');label.textContent='▤ '+entry.name;const size=document.createElement('small');size.textContent=formatSize(entry.size);button.append(label,size);
-button.onclick=async()=>{
-if(zipObjectUrl){URL.revokeObjectURL(zipObjectUrl);zipObjectUrl='';}
-const ext=extOf(entry.name),isImage=imageExt.includes(ext),isText=docExt.includes(ext),isAudio=audioExt.includes(ext),isVideo=videoExt.includes(ext);
-if(!isImage&&!isText&&!isAudio&&!isVideo){const blob=await extractZipEntry(entry,buffer);zipObjectUrl=URL.createObjectURL(blob);const a=document.createElement('a');a.href=zipObjectUrl;a.download=entry.name.split('/').pop();a.textContent='このファイルをダウンロード';a.className='asset-btn primary';host.prepend(a);return;}
-const blob=await extractZipEntry(entry,buffer);zipObjectUrl=URL.createObjectURL(blob);let preview;
-if(isImage){preview=document.createElement('img');preview.src=zipObjectUrl;preview.alt=entry.name;preview.style.cssText='max-width:100%;max-height:42vh;object-fit:contain';}
-else if(isText){preview=document.createElement('pre');preview.textContent=await blob.text();preview.style.cssText='white-space:pre-wrap;overflow-wrap:anywhere;max-height:38vh;overflow:auto';}
-else if(isAudio){preview=document.createElement('audio');preview.controls=true;preview.src=zipObjectUrl;}
-else{preview=document.createElement('video');preview.controls=true;preview.src=zipObjectUrl;preview.style.maxWidth='100%';}
-host.prepend(preview);
-};list.append(button);
-}
-}catch(error){host.replaceChildren();const msg=document.createElement('p');msg.textContent=error.message;host.append(msg);}
+ host.replaceChildren();const status=document.createElement('p');status.textContent='ZIPを読み込んでいるよ…';host.append(status);
+ try{
+  if(file.size>100*1024*1024)throw new Error('スマホのメモリ保護のため、100MBを超えるZIPはここでは開けないよ。');
+  const response=await fetch(url);if(!response.ok)throw new Error('ZIPファイルを取得できなかったよ。');
+  const buffer=await response.arrayBuffer(),entries=parseZip(buffer).sort((a,b)=>a.name.localeCompare(b.name,'ja'));
+  const expandedSize=entries.reduce((sum,entry)=>sum+entry.size,0);if(expandedSize>300*1024*1024)throw new Error('展開後の合計サイズが300MBを超えるZIPは、スマホのメモリ保護のため開けないよ。');
+  host.replaceChildren();const summary=document.createElement('p');summary.className='asset-notice';summary.textContent='ZIPの中身 · '+entries.length+' ファイル';host.append(summary);
+  if(!entries.length){summary.textContent='このZIPは空みたい。';return;}
+  const layout=document.createElement('div');layout.className='asset-zip-layout';const list=document.createElement('div');list.className='asset-zip-list';const pane=document.createElement('div');pane.className='asset-zip-preview';layout.append(list,pane);host.append(layout);
+  for(const entry of entries){
+   const button=document.createElement('button');button.type='button';button.className='asset-zip-item';
+   const label=document.createElement('span');const ext=extOf(entry.name);label.textContent=(imageExt.includes(ext)?'▧':audioExt.includes(ext)?'♫':videoExt.includes(ext)?'▶':docExt.includes(ext)?'▤':'◇')+' '+entry.name;
+   const size=document.createElement('small');size.textContent=formatSize(entry.size);button.append(label,size);
+   button.onclick=async()=>{
+    const request=++zipPreviewRequest;
+    list.querySelectorAll('.asset-zip-item').forEach(x=>x.classList.toggle('selected',x===button));
+    clearZipObjectUrls();pane.replaceChildren();const loading=document.createElement('p');loading.textContent='プレビューを準備中…';pane.append(loading);
+    try{
+     const blob=await extractZipEntry(entry,buffer);if(request!==zipPreviewRequest)return;pane.replaceChildren();
+     if(ext==='ico'){await renderIco(blob,pane,request);return;}
+     const isImage=imageExt.includes(ext),isText=docExt.includes(ext),isAudio=audioExt.includes(ext),isVideo=videoExt.includes(ext);
+     if(!isImage&&!isText&&!isAudio&&!isVideo){const a=document.createElement('a');a.href=keepZipUrl(blob);a.download=entry.name.split('/').pop();a.textContent='このファイルをダウンロード';a.className='asset-btn primary';pane.append(a);return;}
+     const objectUrl=keepZipUrl(blob);
+     if(isImage){const img=document.createElement('img');img.src=objectUrl;img.alt=entry.name;pane.append(img);}
+     else if(isText){const pre=document.createElement('pre');const text=await blob.text();if(request!==zipPreviewRequest)return;pre.textContent=text.slice(0,100000);if(entry.size>100000)pre.textContent+='\n\n…（長いため省略）';pane.append(pre);}
+     else if(isAudio){const audio=document.createElement('audio');audio.controls=true;audio.src=objectUrl;pane.append(audio);}
+     else{const video=document.createElement('video');video.controls=true;video.src=objectUrl;video.style.maxWidth='100%';pane.append(video);}
+    }catch(error){pane.replaceChildren();const msg=document.createElement('p');msg.textContent=error.message;pane.append(msg);}
+   };
+   list.append(button);
+  }
+ }catch(error){host.replaceChildren();const msg=document.createElement('p');msg.textContent=error.message;host.append(msg);}
 }
 function preview(file){
+zipPreviewRequest++;clearZipObjectUrls();
 const url=urlOf(file.path),ext=extOf(file.name),kind=typeOf(file),host=$('previewContent');host.replaceChildren();$('previewTitle').textContent=file.name;$('previewDetails').textContent=file.path+' · '+formatSize(file.size)+' · '+(ext.toUpperCase()||'ファイル');
 $('openFile').href=url;$('downloadFile').href=url;$('downloadFile').download=file.name;
 if(ext==='zip'){previewZip(file,url,host);}
+else if(ext==='ico'){const request=zipPreviewRequest;fetch(url).then(r=>{if(!r.ok)throw Error('読み込み失敗');return r.blob();}).then(blob=>renderIco(blob,host,request)).catch(e=>{if(request===zipPreviewRequest)host.textContent=e.message;});}
 else if(kind==='image'){const img=document.createElement('img');img.src=url;img.alt=file.name;host.append(img);}
 else if(kind==='audio'){const audio=document.createElement('audio');audio.controls=true;audio.preload='metadata';audio.src=url;host.append(audio);}
 else if(kind==='video'){const video=document.createElement('video');video.controls=true;video.preload='metadata';video.src=url;host.append(video);}
@@ -248,9 +265,9 @@ else if(docExt.includes(ext)){const pre=document.createElement('pre');pre.textCo
 else{const msg=document.createElement('div');msg.style.textAlign='center';msg.textContent=iconOf(kind)+'\nこのファイル形式はプレビューに対応していないよ。';host.append(msg);}
 const dialog=$('previewDialog');if(typeof dialog.showModal==='function')dialog.showModal();else dialog.setAttribute('open','');
 }
-$('closePreview').onclick=()=>{if(zipObjectUrl){URL.revokeObjectURL(zipObjectUrl);zipObjectUrl='';}const d=$('previewDialog');if(d.close)d.close();else d.removeAttribute('open');};
+$('closePreview').onclick=()=>{zipPreviewRequest++;clearZipObjectUrls();const d=$('previewDialog');if(d.close)d.close();else d.removeAttribute('open');};
 $('previewDialog').addEventListener('click',e=>{if(e.target===$('previewDialog'))$('previewDialog').close();});
-$('previewDialog').addEventListener('close',()=>{if(zipObjectUrl){URL.revokeObjectURL(zipObjectUrl);zipObjectUrl='';}});
+$('previewDialog').addEventListener('close',()=>{zipPreviewRequest++;clearZipObjectUrls();});
 $('assetSearch').addEventListener('input',e=>{state.query=e.target.value.trim();state.page=1;render();});
 $('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(!b)return;state.filter=b.dataset.filter;state.page=1;$('filters').querySelectorAll('button').forEach(x=>x.classList.toggle('active',x===b));render();});
 $('viewBtn').onclick=()=>{state.view=state.view==='grid'?'list':'grid';$('viewBtn').textContent=state.view==='grid'?'リスト表示':'グリッド表示';render();};
