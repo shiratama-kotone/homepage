@@ -136,5 +136,11 @@
     "desc": "URL・Wi-Fi・連絡先などをQRコード化。色・形・ロゴをカスタマイズしてPNG・SVGで保存。",
     "category": "便利",
     "url": "/tools/useful/qr-generator.html"
+  },
+  {
+    "title": "2進数変換のしくみ",
+    "desc": "2で割った余りを逆から読んで2進数に変換。計算過程も確認できる。",
+    "category": "学習",
+    "url": "/tools/useful/binary-converter.html"
   }
 ]
