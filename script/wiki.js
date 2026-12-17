@@ -211,7 +211,7 @@ function installAccordions() {
 }
 
 function installWarnings() {
-  var warningIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 1.7 21h20.6L12 2.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8v6m0 3v.01" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>';
+  var warningIcon = '<span class="material-symbols-outlined warning-icon" aria-hidden="true">warning</span>';
 
   var markup = {
     "sexual-warning":

@@ -1,3 +1,5 @@
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0');
+
 /* ===== Infobox ===== */
 
 .infobox {
@@ -101,12 +103,12 @@
   margin: 16px 0;
 }
 
-.sexual-warning svg {
-  width: 3rem;
-  height: 3rem;
+.sexual-warning .warning-icon {
+  font-size: 3rem;
+  line-height: 1;
   flex-shrink: 0;
   color: #d98b9b;
-  fill: none;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 48;
 }
 
 .sexual-warning-content {
@@ -130,12 +132,12 @@
   margin: 16px 0;
 }
 
-.ai-warning svg {
-  width: 3rem;
-  height: 3rem;
+.ai-warning .warning-icon {
+  font-size: 3rem;
+  line-height: 1;
   flex-shrink: 0;
   color: #8888c9;
-  fill: none;
+  font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 48;
 }
 
 .ai-warning-content {
