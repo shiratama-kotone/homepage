@@ -105,7 +105,8 @@
   width: 3rem;
   height: 3rem;
   flex-shrink: 0;
-  fill: #d98b9b;
+  color: #d98b9b;
+  fill: none;
 }
 
 .sexual-warning-content {
@@ -133,7 +134,8 @@
   width: 3rem;
   height: 3rem;
   flex-shrink: 0;
-  fill: #8888c9;
+  color: #8888c9;
+  fill: none;
 }
 
 .ai-warning-content {
