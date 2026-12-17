@@ -211,52 +211,15 @@ function installAccordions() {
 }
 
 function installWarnings() {
-  // Google Material Symbolsを自動読み込み
-  if (!document.querySelector("#material-symbols-font")) {
-    var link = document.createElement("link");
-
-    link.id = "material-symbols-font";
-    link.rel = "stylesheet";
-    link.href = "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,400,1,0&icon_names=warning";
-
-    document.head.appendChild(link);
-  }
-
-  // アイコン用CSSを自動追加
-  if (!document.querySelector("#material-symbols-style")) {
-    var style = document.createElement("style");
-
-    style.id = "material-symbols-style";
-    style.textContent = `
-      .material-symbols-outlined {
-        font-family: "Material Symbols Outlined";
-        font-weight: normal;
-        font-style: normal;
-        font-size: 24px;
-        line-height: 1;
-        letter-spacing: normal;
-        text-transform: none;
-        display: inline-block;
-        white-space: nowrap;
-        word-wrap: normal;
-        direction: ltr;
-        font-feature-settings: "liga";
-        -webkit-font-feature-settings: "liga";
-        -webkit-font-smoothing: antialiased;
-        flex-shrink: 0;
-      }
-    `;
-
-    document.head.appendChild(style);
-  }
+  var warningIcon = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z"/></svg>';
 
   var markup = {
     "sexual-warning":
-      '<span class="material-symbols-outlined" aria-hidden="true">warning</span>' +
+      warningIcon +
       '<div class="sexual-warning-content"><strong>注意</strong>このページには、性的な表現や描写、性的な内容を含む記述があります。閲覧する際はご注意ください。</div>',
 
     "ai-warning":
-      '<span class="material-symbols-outlined" aria-hidden="true">warning</span>' +
+      warningIcon +
       '<div class="ai-warning-content"><strong>AI生成コンテンツに関する注意</strong>このページの文章・画像・その他の内容には、AIによって生成されたもの、またはAI生成の内容を一部に含むものがあります。</div>'
   };
 
