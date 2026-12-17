@@ -78,6 +78,12 @@
     "url": "/tools/useful/key-change.html"
   },
   {
+    "title": "MP3タグ編集",
+    "desc": "MP3のタグ・ジャケット画像を編集。WAVなどの音声はMP3に変換して保存。",
+    "category": "音楽",
+    "url": "/tools/useful/mp3-tag-editor.html"
+  },
+  {
     "title": "端末情報チェッカー",
     "desc": "IPアドレス・バッテリー・OS・ブラウザ・画面・ネットワーク情報を確認",
     "category": "解析",

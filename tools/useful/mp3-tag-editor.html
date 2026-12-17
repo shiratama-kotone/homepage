@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MP3タグ編集</title>
+<meta name="description" content="MP3のタグやジャケット画像を編集。WAVなどの音声はMP3に変換して保存。">
+<link rel="stylesheet" href="/style/style.css">
+<link rel="stylesheet" href="/style/tools.css">
+<link rel="icon" href="/assets/favicon.ico">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-XGM94MF3RY');</script>
+<style>
+.mp3-wrap{max-width:900px;margin:auto}
+.mp3-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin:16px 0}
+.mp3-actions{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.mp3-actions button,.mp3-primary{min-height:44px;padding:9px 16px}
+.mp3-drop{display:block;border:2px dashed var(--link);border-radius:12px;padding:20px;text-align:center}
+.mp3-drop input{display:block;width:100%;margin-top:12px}
+.mp3-muted{color:var(--muted);font-size:.9rem;line-height:1.65}
+.mp3-list{display:grid;gap:8px;margin-top:14px}
+.mp3-item{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid var(--border);border-radius:10px;min-width:0}
+.mp3-item button{flex:1;min-width:0;text-align:left;background:transparent;color:inherit;border:0;padding:5px}
+.mp3-item small{display:block;color:var(--muted);overflow-wrap:anywhere}
+.mp3-item.active{border-color:var(--link);background:var(--bg)}
+.mp3-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mp3-fields label{display:block;font-size:.9rem;min-width:0}
+.mp3-fields input,.mp3-fields textarea{display:block;width:100%;margin-top:5px;box-sizing:border-box}
+.mp3-fields textarea{min-height:76px}
+.mp3-art{display:flex;gap:14px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.mp3-art img{width:104px;height:104px;object-fit:contain;background:var(--bg);border:1px solid var(--border);border-radius:8px}
+.mp3-status{white-space:pre-wrap;overflow-wrap:anywhere}
+.mp3-primary{background:var(--link);color:white;border:0;border-radius:8px}
+.mp3-permission{padding:14px;border-radius:10px;background:var(--bg);margin-top:12px}
+[hidden]{display:none!important}
+@media(max-width:560px){.mp3-card{padding:14px}.mp3-fields{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="header"></div>
+<main class="content mp3-wrap">
+<h1>MP3タグ編集</h1>
+<p class="tool-back"><a href="/tools/index.html">← ツール一覧に戻る</a></p>
+<p>曲名・アーティスト・アルバム・ジャケット画像などを編集できるよ。音声ファイルは端末内で処理して、サーバーには送信しないよ。</p>
+
+<section class="mp3-card">
+<h2>1. 音声を読み込む</h2>
+<div class="mp3-actions">
+<button type="button" id="mp3-folder-button" class="mp3-primary">フォルダを開く</button>
+<button type="button" id="mp3-files-button">ファイルを選択</button>
+</div>
+<p class="mp3-muted">フォルダ内の画像・動画・テキストなど、音声以外のファイルは自動で無視するよ。MP3のほか、WAV・M4A・AAC・OGG・FLACなども読み込める範囲で対応。</p>
+<input id="mp3-folder-input" type="file" webkitdirectory directory multiple hidden>
+<input id="mp3-files-input" type="file" accept="audio/*,.mp3,.wav,.m4a,.aac,.ogg,.oga,.flac,.opus,.webm,.aif,.aiff" multiple hidden>
+<div id="mp3-summary" class="mp3-muted" role="status">まだファイルが読み込まれていません。</div>
+<div id="mp3-list" class="mp3-list"></div>
+</section>
+
+<section class="mp3-card" id="mp3-editor" hidden>
+<h2>2. タグを編集</h2>
+<p class="mp3-muted" id="mp3-edit-target"></p>
+<div class="mp3-fields">
+<label>曲名<input id="tag-title" autocomplete="off"></label>
+<label>アーティスト<input id="tag-artist" autocomplete="off"></label>
+<label>アルバム<input id="tag-album" autocomplete="off"></label>
+<label>アルバムアーティスト<input id="tag-albumArtist" autocomplete="off"></label>
+<label>作曲者<input id="tag-composer" autocomplete="off"></label>
+<label>ジャンル<input id="tag-genre" autocomplete="off"></label>
+<label>年<input id="tag-year" inputmode="numeric"></label>
+<label>トラック番号<input id="tag-track" placeholder="例: 3/12"></label>
+<label>ディスク番号<input id="tag-disc" placeholder="例: 1/2"></label>
+<label>コメント<textarea id="tag-comment"></textarea></label>
+</div>
+<div class="mp3-art">
+<img id="mp3-art-preview" alt="ジャケット画像プレビュー" hidden>
+<label>ジャケット画像を変更<input id="mp3-art-input" type="file" accept="image/*"></label>
+<button type="button" id="mp3-art-clear">画像を外す</button>
+</div>
+<div class="mp3-actions">
+<button type="button" id="mp3-apply" class="mp3-primary">選択中の曲に適用</button>
+<button type="button" id="mp3-select-all">すべて選択</button>
+<button type="button" id="mp3-select-none">選択解除</button>
+</div>
+<p class="mp3-muted">複数曲を選択して「選択中の曲に適用」を押すと、表示中のタグをまとめて反映できるよ。</p>
+</section>
+
+<section class="mp3-card" id="mp3-save-card" hidden>
+<h2>3. 保存する</h2>
+<p class="mp3-muted">MP3は音声部分を再圧縮せず、タグだけを書き換えるよ。WAVなどMP3以外の音声はMP3に変換して保存するよ。</p>
+<div id="mp3-permission" class="mp3-permission" hidden>
+<strong>元のファイルへの書き込み</strong>
+<p class="mp3-muted">許可すると、MP3は元ファイルに上書きし、MP3以外の音声は同じフォルダにMP3を作成するよ。ブラウザの許可画面も表示されるよ。</p>
+<button type="button" id="mp3-allow" class="mp3-primary">ファイルの編集を許可する</button>
+</div>
+<div class="mp3-actions">
+<button type="button" id="mp3-export" class="mp3-primary">編集した音声を保存</button>
+</div>
+<progress id="mp3-progress" max="100" value="0" hidden style="width:100%"></progress>
+<p id="mp3-status" class="mp3-muted mp3-status" role="status" aria-live="polite"></p>
+</section>
+
+<section class="mp3-card">
+<h2>対応と注意</h2>
+<p class="mp3-muted">MP3のタグ編集はブラウザ内で行うよ。WAVなどの変換はブラウザが音声をデコードできる形式に限られるよ。長い音源や大量のファイルはメモリを使うため、少しずつ処理するのがおすすめ。フォルダへの直接書き込みに非対応のブラウザでは、フォルダ構造を保ったZIPで保存するよ。</p>
+</section>
+</main>
+<div id="footer"></div>
+<script src="/script/script.js"></script>
+<script type="module" src="/script/tools/mp3-tag-editor.js?v=1"></script>
+</body>
+</html>
