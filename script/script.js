@@ -1,10 +1,30 @@
-document.getElementById("header").innerHTML = `
+const isWikiPage = location.pathname === "/wiki" || location.pathname.startsWith("/wiki/");
+
+document.getElementById("header").innerHTML = isWikiPage ? `
+<header class="wiki-site-header">
+  <a class="wiki-site-brand" href="/wiki/" aria-label="ゆゆゆWiki トップ">
+    <span class="wiki-site-brand-name">ゆゆゆWiki</span>
+  </a>
+  <form class="wiki-header-search" action="/wiki/search.html" method="get" role="search">
+    <input type="search" name="q" placeholder="Wiki内を検索" aria-label="Wiki内を検索" required>
+    <button type="submit" aria-label="検索">検索</button>
+  </form>
+</header>
+` : `
 <header>
   <a href="/"><h2>透明なセカイ</h2></a>
 </header>
 `;
 
-document.getElementById("footer").innerHTML = `
+document.getElementById("footer").innerHTML = isWikiPage ? `
+<footer class="wiki-site-footer">
+  <p class="wiki-footer-note">ゆゆゆWikiは個人運営のWikiです。掲載内容の正確性・最新性を保証するものではありません。</p>
+  <div class="wiki-footer-bottom">
+    <span>ゆゆゆWiki</span>
+    <a class="wiki-home-link" href="/">ホームに戻る</a>
+  </div>
+</footer>
+` : `
 <footer>
 
   <section>

@@ -6,8 +6,8 @@
 
 <title>ゆゆゆWiki</title>
 
-<link rel="stylesheet" href="/style/style.css">
-<link rel="stylesheet" href="/style/wiki.css">
+<link rel="stylesheet" href="/style/style.css?v=20261218">
+<link rel="stylesheet" href="/style/wiki.css?v=20261218-20">
 <link rel="icon" href="/assets/favicon.ico">
 </head>
 <!-- Google tag (gtag.js) -->
@@ -73,33 +73,12 @@
 </ul>
 </section>
 
-<section>
-<h2>Wiki情報</h2>
-<ul>
-<li>総ページ数: <span id="page-count">読み込み中...</span></li>
-<li>最終更新: 2026/09/09</li>
-</ul>
-</section>
-
 </div>
 
 <div id="footer"></div>
 
-<script src="/script/script.js"></script>
+<script src="/script/script.js?v=20261218-5"></script>
 <script>
-  // 総ページ数を取得
-  fetch("/wiki/pages.json")
-    .then(function(res) {
-      return res.json();
-    })
-    .then(function(pages) {
-      document.getElementById("page-count").textContent = pages.length;
-    })
-    .catch(function() {
-      document.getElementById("page-count").textContent = "取得失敗";
-    });
-
-
   // Wiki検索
   document.getElementById("wiki-search")?.addEventListener("submit", function(e) {
     e.preventDefault();

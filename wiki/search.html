@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="description" content="ゆゆゆWikiの記事を検索します。">
 <title>検索結果 - ゆゆゆWiki</title>
-<link rel="stylesheet" href="/style/style.css">
-<link rel="stylesheet" href="/style/wiki.css">
+<link rel="stylesheet" href="/style/style.css?v=20261218">
+<link rel="stylesheet" href="/style/wiki.css?v=20261218-20">
 <link rel="icon" href="/assets/favicon.ico">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script>
 <script>
@@ -31,7 +31,7 @@ gtag('js',new Date());gtag('config','G-XGM94MF3RY');
 <div id="results" class="wiki-search-results"></div>
 </main>
 <div id="footer"></div>
-<script src="/script/script.js"></script>
+<script src="/script/script.js?v=20261218-5"></script>
 <script>
 (function(){
 "use strict";
@@ -46,7 +46,7 @@ queryLabel.textContent=query?"検索ワード: "+query:"検索ワードを入力
 document.getElementById("wiki-search").addEventListener("submit",function(event){
 event.preventDefault();
 var nextQuery=input.value.trim();
-if(nextQuery) location.href="/wiki/search?q="+encodeURIComponent(nextQuery);
+if(nextQuery) location.href="/wiki/search.html?q="+encodeURIComponent(nextQuery);
 });
 function normalize(value){
 return String(value==null?"":value).normalize("NFKC").toLocaleLowerCase("ja").replace(/[\s\u3000]+/g,"");
