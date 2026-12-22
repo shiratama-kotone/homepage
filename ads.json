@@ -20,6 +20,18 @@
       "linkText": "公式ストアを見る",
       "url": "https://pjsekai.sega.jp/webstore",
       "disclaimer": "非公式の紹介広告"
+    },
+    {
+      "id": "shiratama-mura",
+      "enabled": true,
+      "advertiserType": "official",
+      "type": "text",
+      "priority": 2,
+      "headline": "サイト製作者のサーバー！",
+      "title": "白玉村",
+      "linkText": "参加する",
+      "url": "https://discord.gg/wsyTJ63h7B",
+      "disclaimer": "広告"
     }
   ]
 }
