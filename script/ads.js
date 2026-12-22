@@ -57,7 +57,7 @@
   }
 
   function getAdvertiserLabel(ad) {
-    if (ad.advertiserType === "official") return "公式広告";
+    if (ad.advertiserType === "official") return "広告";
     if (ad.advertiserType === "unofficial") return "非公式の紹介広告";
     return "広告";
   }
@@ -82,7 +82,7 @@
     const close = document.createElement("button");
     close.className = "site-ad-close";
     close.type = "button";
-    close.setAttribute("aria-label", "広告を閉じる");
+    close.setAttribute("aria-label", "閉じる");
     close.textContent = "×";
     close.addEventListener("click", onClose);
 
@@ -107,7 +107,7 @@
 
     const cta = document.createElement("span");
     cta.className = "site-ad-cta";
-    cta.textContent = ad.linkText || "公式サイトを見る";
+    cta.textContent = ad.linkText || "サイトを見る";
 
     content.append(disclaimer, headline, link, cta);
     banner.append(content, close);
