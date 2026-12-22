@@ -1,0 +1,25 @@
+{
+  "settings": {
+    "dailyLimit": 2,
+    "minIntervalMs": 300000,
+    "maxIntervalMs": 600000,
+    "excludePaths": [
+      "/wiki/"
+    ],
+    "localResetOnReload": true
+  },
+  "ads": [
+    {
+      "id": "project-sekai-store",
+      "enabled": true,
+      "advertiserType": "unofficial",
+      "type": "text",
+      "priority": 1,
+      "headline": "公式ストアボーナスでクリスタルがお得！",
+      "title": "プロジェクトセカイ 公式ストア",
+      "linkText": "公式ストアを見る",
+      "url": "https://pjsekai.sega.jp/webstore",
+      "disclaimer": "非公式の紹介広告"
+    }
+  ]
+}

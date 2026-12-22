@@ -45,6 +45,12 @@ document.getElementById("footer").innerHTML = isWikiPage ? `
 </footer>
 `;
 
+if (!isWikiPage) {
+  const adsScript = document.createElement("script");
+  adsScript.src = "/script/ads.js?v=20261223b";
+  document.body.appendChild(adsScript);
+}
+
 /* ===== テーマ処理 ===== */
 
 function setTheme(mode){
