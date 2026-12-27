@@ -16,77 +16,103 @@ function setStatus(message, type = "") {
   status.className = "metro-status" + (type ? " " + type : "");
 }
 
-// ===== BPM変更行 =====
+// ===== 変更設定行 =====
 
-function createChangeRow(type = "bar", position = 5, bpm = 150) {
+function createChangeRow(type = "bpm", positionType = "bar", position = 5, value1 = 150, value2 = 4) {
   const row = document.createElement("div");
   row.className = "metro-change";
 
-  const typeField = document.createElement("div");
-  typeField.className = "metro-field";
-
-  const typeLabel = document.createElement("label");
-  typeLabel.textContent = "指定方法";
-
-  const typeSelect = document.createElement("select");
-  typeSelect.className = "change-type";
-
-  [
-    ["bar", "小節"],
-    ["beat", "拍"]
-  ].forEach(([value, label]) => {
+  const kindField = document.createElement("div");
+  kindField.className = "metro-field";
+  const kindLabel = document.createElement("label");
+  kindLabel.textContent = "変更内容";
+  const kindSelect = document.createElement("select");
+  kindSelect.className = "change-kind";
+  [["bpm", "BPM変更"], ["meter", "拍子変更"]].forEach(([value, label]) => {
     const option = document.createElement("option");
     option.value = value;
     option.textContent = label;
-    typeSelect.appendChild(option);
+    kindSelect.appendChild(option);
   });
-
-  typeSelect.value = type;
-
-  typeField.append(typeLabel, typeSelect);
+  kindSelect.value = type;
+  kindField.append(kindLabel, kindSelect);
 
   const positionField = document.createElement("div");
   positionField.className = "metro-field";
-
   const positionLabel = document.createElement("label");
-  positionLabel.textContent = "位置";
+  positionLabel.textContent = "指定方法";
+  const positionTypeSelect = document.createElement("select");
+  positionTypeSelect.className = "change-type";
+  [["bar", "小節"], ["beat", "拍"]].forEach(([value, label]) => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = label;
+    positionTypeSelect.appendChild(option);
+  });
+  positionTypeSelect.value = positionType;
+  positionField.append(positionLabel, positionTypeSelect);
 
+  const numberField = document.createElement("div");
+  numberField.className = "metro-field";
+  const numberLabel = document.createElement("label");
+  numberLabel.textContent = "位置";
   const positionInput = document.createElement("input");
   positionInput.type = "number";
   positionInput.className = "change-position";
   positionInput.min = "1";
   positionInput.value = position;
+  numberField.append(numberLabel, positionInput);
 
-  positionField.append(positionLabel, positionInput);
+  const valueField = document.createElement("div");
+  valueField.className = "metro-field change-value-field";
+  const valueLabel = document.createElement("label");
+  valueLabel.textContent = "BPM";
+  const valueInput = document.createElement("input");
+  valueInput.type = "number";
+  valueInput.className = "change-value1";
+  valueInput.min = "1";
+  valueInput.step = "1";
+  valueInput.value = value1;
+  valueField.append(valueLabel, valueInput);
 
-  const bpmField = document.createElement("div");
-  bpmField.className = "metro-field";
-
-  const bpmLabel = document.createElement("label");
-  bpmLabel.textContent = "BPM";
-
-  const bpmInput = document.createElement("input");
-  bpmInput.type = "number";
-  bpmInput.className = "change-bpm";
-  bpmInput.min = "1";
-  bpmInput.value = bpm;
-
-  bpmField.append(bpmLabel, bpmInput);
+  const secondField = document.createElement("div");
+  secondField.className = "metro-field change-second-field";
+  const secondLabel = document.createElement("label");
+  secondLabel.textContent = "分母";
+  const secondInput = document.createElement("select");
+  secondInput.className = "change-value2";
+  [1, 2, 4, 8, 16, 32].forEach(value => {
+    const option = document.createElement("option");
+    option.value = value;
+    option.textContent = value;
+    secondInput.appendChild(option);
+  });
+  secondInput.value = value2;
+  secondField.append(secondLabel, secondInput);
 
   const removeButton = document.createElement("button");
   removeButton.type = "button";
   removeButton.className = "remove-change";
   removeButton.textContent = "削除";
 
-  row.append(
-    typeField,
-    positionField,
-    bpmField,
-    removeButton
-  );
-
+  row.append(kindField, positionField, numberField, valueField, secondField, removeButton);
+  const updateFields = (resetValue = false) => {
+    const isMeter = kindSelect.value === "meter";
+    if (isMeter) positionTypeSelect.value = "bar";
+    positionTypeSelect.disabled = isMeter;
+    valueLabel.textContent = isMeter ? "分子" : "BPM";
+    valueInput.max = isMeter ? "32" : "";
+    if (resetValue) valueInput.value = isMeter ? "3" : "150";
+    valueInput.step = "1";
+    secondField.hidden = !isMeter;
+    valueInput.min = "1";
+  };
+  kindSelect.addEventListener("change", () => updateFields(true));
+  updateFields();
   return row;
 }
+
+changesElement.appendChild(createChangeRow());
 
 $("addChange").addEventListener("click", () => {
   changesElement.appendChild(createChangeRow());
@@ -128,62 +154,47 @@ function getSettings() {
     throw new Error("音程の設定が不正だよ。");
   }
 
-  const totalBeats = bars * numerator;
-
   const changes = [];
-
-  for (const [index, row] of
-    [...changesElement.children].entries()) {
-
+  for (const [index, row] of [...changesElement.children].entries()) {
+    const kind = row.querySelector(".change-kind").value;
     const type = row.querySelector(".change-type").value;
-    const position = Number(
-      row.querySelector(".change-position").value
-    );
-    const newBpm = Number(
-      row.querySelector(".change-bpm").value
-    );
-
-    if (!Number.isInteger(position) || position < 1) {
-      throw new Error(`${index + 1}番目の変更位置が不正だよ。`);
+    const position = Number(row.querySelector(".change-position").value);
+    const value1 = Number(row.querySelector(".change-value1").value);
+    const value2 = Number(row.querySelector(".change-value2").value);
+    if (!Number.isInteger(position) || position < 1) throw new Error(`${index + 1}番目の変更位置が不正だよ。`);
+    if (!Number.isInteger(value1) || value1 < 1 || (kind === "meter" && value1 > 32)) {
+      throw new Error(`${index + 1}番目の値が不正だよ。`);
     }
-
-    if (!Number.isInteger(newBpm) ||
-        newBpm < 1) {
-      throw new Error(`${index + 1}番目のBPMは1以上の整数で指定してね。`);
-    }
-
-    let beat;
-
-    if (type === "bar") {
-      if (position > bars) {
-        throw new Error(
-          `${index + 1}番目の変更位置が生成範囲外だよ。`
-        );
-      }
-
-      beat = (position - 1) * numerator;
-    } else {
-      if (position > totalBeats) {
-        throw new Error(
-          `${index + 1}番目の変更位置が生成範囲外だよ。`
-        );
-      }
-
-      beat = position - 1;
-    }
-
-    changes.push({
-      beat,
-      bpm: newBpm,
-      order: index
-    });
+    if (kind === "bpm" && type === "beat" && position > 1000000) throw new Error("拍の位置が大きすぎるよ。");
+    changes.push({ kind, type, position, value1, value2, order: index });
   }
 
-  // 同じ拍に複数の変更がある場合は、
-  // 設定欄で後に書かれたものを優先する。
-  changes.sort((a, b) =>
-    a.beat - b.beat || a.order - b.order
-  );
+  // 小節位置を、途中の拍子変更を反映した通算拍位置へ変換する。
+  let meterNumerator = numerator;
+  let meterDenominator = denominator;
+  let beatOffset = 0;
+  let bar = 1;
+  const barOffsets = new Map([[1, 0]]);
+  const meterChanges = changes.filter(c => c.kind === "meter" && c.type === "bar").sort((a,b) => a.position-b.position || a.order-b.order);
+  for (let guard = 0; bar <= bars && guard < 100000; guard++) {
+    for (const c of meterChanges) {
+      if (c.position === bar) { meterNumerator = c.value1; meterDenominator = c.value2; }
+    }
+    if (bar > 1) barOffsets.set(bar, beatOffset);
+    beatOffset += meterNumerator;
+    bar++;
+  }
+  const totalBeats = beatOffset;
+  for (const c of changes) {
+    if (c.type === "bar") {
+      if (c.position > bars) throw new Error("変更位置が生成範囲外だよ。");
+      c.beat = barOffsets.get(c.position) ?? 0;
+    } else {
+      if (c.position > totalBeats) throw new Error("拍の変更位置が生成範囲外だよ。");
+      c.beat = c.position - 1;
+    }
+  }
+  changes.sort((a,b) => a.beat-b.beat || a.order-b.order);
 
   return {
     bpm,
@@ -217,33 +228,32 @@ function generateSamples(settings) {
 
   let currentTime = 0;
   let currentBpm = initialBpm;
+  let currentNumerator = numerator;
+  let currentDenominator = settings.denominator;
   let changeIndex = 0;
+  let beat = 0;
+  let barNumber = 1;
 
-  // 各拍の開始時刻を計算
-  for (let beat = 0; beat < totalBeats; beat++) {
-
-    while (
-      changeIndex < changes.length &&
-      changes[changeIndex].beat === beat
-    ) {
-      currentBpm = changes[changeIndex].bpm;
-      changeIndex++;
+  // 各拍の開始時刻を計算。拍子変更後は新しい小節長を使う。
+  while (barNumber <= settings.bars) {
+    for (let inBar = 0; inBar < currentNumerator; inBar++) {
+      while (changeIndex < changes.length && changes[changeIndex].beat === beat) {
+        const change = changes[changeIndex++];
+        if (change.kind === "bpm") currentBpm = change.value1;
+        else {
+          currentNumerator = change.value1;
+          currentDenominator = change.value2;
+        }
+      }
+      beatTimes.push({
+        time: currentTime,
+        frequency: inBar === 0 ? accentFreq : normalFreq
+      });
+      currentTime += (60 / currentBpm) * (4 / currentDenominator);
+      beat++;
+      if (currentTime > maxDuration) throw new Error("生成時間が5分を超えているよ。小節数やBPMを調整してね。");
     }
-
-    beatTimes.push({
-      time: currentTime,
-      frequency: beat % numerator === 0
-        ? accentFreq
-        : normalFreq
-    });
-
-    currentTime += 60 / currentBpm;
-
-    if (currentTime > maxDuration) {
-      throw new Error(
-        "生成時間が5分を超えているよ。小節数やBPMを調整してね。"
-      );
-    }
+    barNumber++;
   }
 
   const duration = currentTime + clickDuration + 0.05;
@@ -286,7 +296,7 @@ function generateSamples(settings) {
     samples,
     sampleRate,
     duration,
-    beatCount: totalBeats,
+    beatCount: beatTimes.length,
     beatTimes
   };
 }

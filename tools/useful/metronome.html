@@ -60,7 +60,7 @@
 
     .metro-change {
       display: grid;
-      grid-template-columns: 1fr 1fr 1fr auto;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: .5rem;
       align-items: end;
       padding: .75rem;
@@ -156,7 +156,7 @@
 
     <p>
       BPMや拍子を設定して、メトロノームの音源を生成できるツール。
-      途中でのBPM変更にも対応しているよ。
+      途中でのBPM変更・拍子変更にも対応しているよ。
     </p>
 
     <section class="metro-panel">
@@ -214,44 +214,17 @@
     </section>
 
     <section class="metro-panel">
-      <h2>BPM変更設定</h2>
+      <h2>途中変更設定</h2>
 
       <p class="metro-note">
-        小節単位・拍単位の両方で指定できるよ。
-        変更位置は曲全体を基準にするよ。
+        BPMは小節単位・拍単位、拍子は小節単位で変更できるよ。
+        拍子を変えると、その小節以降の小節内の拍数とアクセント位置も切り替わるよ。
       </p>
 
-      <div id="changes" class="metro-changes">
-        <div class="metro-change">
-          <div class="metro-field">
-            <label>指定方法</label>
-            <select class="change-type">
-              <option value="bar">小節</option>
-              <option value="beat">拍</option>
-            </select>
-          </div>
-
-          <div class="metro-field">
-            <label>位置</label>
-            <input class="change-position" type="number"
-              min="1" value="5">
-          </div>
-
-          <div class="metro-field">
-            <label>BPM</label>
-            <input class="change-bpm" type="number"
-              min="1" step="1" value="150">
-          </div>
-
-          <button type="button" class="remove-change">
-            削除
-          </button>
-        </div>
-      </div>
-
+      <div id="changes" class="metro-changes"></div>
       <div class="metro-actions">
         <button type="button" id="addChange" class="metro-secondary">
-          ＋ BPM変更を追加
+          ＋ 変更を追加
         </button>
       </div>
     </section>
@@ -285,6 +258,6 @@
   <div id="footer"></div>
 
   <script src="/script/script.js"></script>
-  <script src="/script/tools/metronome.js?v=2"></script>
+  <script src="/script/tools/metronome.js?v=3"></script>
 </body>
 </html>
