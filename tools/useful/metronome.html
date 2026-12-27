@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="自由なBPM変更に対応したメトロノーム音源を生成できるツール。">
+  <link rel="canonical" href="https://homepage.shiratama-kotone.jp/tools/useful/metronome.html">
+  <title>メトロノーム音源生成</title>
+  <link rel="stylesheet" href="/style/style.css">
+  <link rel="stylesheet" href="/style/tools.css">
+  <link rel="icon" href="/assets/favicon.ico">
+
+  <style>
+    .metro-tool {
+      max-width: 850px;
+      margin: auto;
+    }
+
+    .metro-panel {
+      margin: 1rem 0;
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: .875rem;
+      background: var(--card);
+    }
+
+    .metro-panel h2 {
+      font-size: 1.2rem;
+      margin-bottom: 1rem;
+    }
+
+    .metro-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 1rem;
+    }
+
+    .metro-field {
+      display: flex;
+      flex-direction: column;
+      gap: .35rem;
+      min-width: 0;
+    }
+
+    .metro-field label {
+      font-weight: 700;
+    }
+
+    .metro-field input,
+    .metro-field select {
+      width: 100%;
+    }
+
+    .metro-changes {
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+    }
+
+    .metro-change {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: .5rem;
+      align-items: end;
+      padding: .75rem;
+      border: 1px solid var(--border);
+      border-radius: .625rem;
+    }
+
+    .metro-change .metro-field label {
+      font-size: .8rem;
+    }
+
+    .metro-change button {
+      padding: .65rem .8rem;
+      background: #dc5555;
+    }
+
+    .metro-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .65rem;
+      margin-top: 1rem;
+    }
+
+    .metro-actions button {
+      flex: 1;
+      min-width: 120px;
+    }
+
+    .metro-secondary {
+      background: var(--border);
+      color: var(--text);
+    }
+
+    .metro-status {
+      padding: .75rem;
+      border-radius: .5rem;
+      background: var(--bg);
+      color: var(--muted);
+      font-size: .9rem;
+      overflow-wrap: anywhere;
+    }
+
+    .metro-status.error {
+      color: #dc5555;
+    }
+
+    .metro-status.success {
+      color: #29965b;
+    }
+
+    .metro-preview {
+      width: 100%;
+      margin-top: 1rem;
+    }
+
+    .metro-note {
+      color: var(--muted);
+      font-size: .85rem;
+      margin-top: .5rem;
+    }
+
+    .metro-change button:disabled,
+    .metro-actions button:disabled {
+      opacity: .45;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+      .metro-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .metro-change {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .metro-change button {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div id="header"></div>
+
+  <main class="content metro-tool">
+    <h1>メトロノーム音源生成</h1>
+
+    <p class="tool-back">
+      <a href="/tools/index.html">← ツール一覧に戻る</a>
+    </p>
+
+    <p>
+      BPMや拍子を設定して、メトロノームの音源を生成できるツール。
+      途中でのBPM変更にも対応しているよ。
+    </p>
+
+    <section class="metro-panel">
+      <h2>基本設定</h2>
+
+      <div class="metro-grid">
+        <div class="metro-field">
+          <label for="bpm">初期BPM</label>
+          <input id="bpm" type="number" min="1" max="999" value="120">
+        </div>
+
+        <div class="metro-field">
+          <label for="numerator">拍子の分子</label>
+          <input id="numerator" type="number" min="1" max="32" value="4">
+        </div>
+
+        <div class="metro-field">
+          <label for="denominator">拍子の分母</label>
+          <select id="denominator">
+            <option value="1">1</option>
+            <option value="2">2</option>
+            <option value="4" selected>4</option>
+            <option value="8">8</option>
+            <option value="16">16</option>
+            <option value="32">32</option>
+          </select>
+        </div>
+
+        <div class="metro-field">
+          <label for="bars">生成する小節数</label>
+          <input id="bars" type="number" min="1" max="1000" value="16">
+        </div>
+
+        <div class="metro-field">
+          <label for="normalFreq">通常拍の音程</label>
+          <select id="normalFreq">
+            <option value="440" selected>440 Hz</option>
+            <option value="880">880 Hz</option>
+          </select>
+        </div>
+
+        <div class="metro-field">
+          <label for="accentFreq">アクセント拍の音程</label>
+          <select id="accentFreq">
+            <option value="440">440 Hz</option>
+            <option value="880" selected>880 Hz</option>
+          </select>
+        </div>
+      </div>
+
+      <p class="metro-note">
+        各小節の1拍目をアクセント拍として再生するよ。
+        BPMは拍子の分母に対応する音符を1拍として扱うよ。
+      </p>
+    </section>
+
+    <section class="metro-panel">
+      <h2>BPM変更設定</h2>
+
+      <p class="metro-note">
+        小節単位・拍単位の両方で指定できるよ。
+        変更位置は曲全体を基準にするよ。
+      </p>
+
+      <div id="changes" class="metro-changes">
+        <div class="metro-change">
+          <div class="metro-field">
+            <label>指定方法</label>
+            <select class="change-type">
+              <option value="bar">小節</option>
+              <option value="beat">拍</option>
+            </select>
+          </div>
+
+          <div class="metro-field">
+            <label>位置</label>
+            <input class="change-position" type="number"
+              min="1" value="5">
+          </div>
+
+          <div class="metro-field">
+            <label>BPM</label>
+            <input class="change-bpm" type="number"
+              min="1" max="999" value="150">
+          </div>
+
+          <button type="button" class="remove-change">
+            削除
+          </button>
+        </div>
+      </div>
+
+      <div class="metro-actions">
+        <button type="button" id="addChange" class="metro-secondary">
+          ＋ BPM変更を追加
+        </button>
+      </div>
+    </section>
+
+    <section class="metro-panel">
+      <h2>音源生成</h2>
+
+      <div id="status" class="metro-status" aria-live="polite">
+        設定を確認して生成してね。
+      </div>
+
+      <div class="metro-actions">
+        <button type="button" id="generate">
+          音源を生成
+        </button>
+        <button type="button" id="stop" class="metro-secondary" disabled>
+          再生停止
+        </button>
+      </div>
+
+      <audio id="preview" class="metro-preview" controls hidden></audio>
+
+      <div class="metro-actions">
+        <button type="button" id="download" disabled>
+          WAVをダウンロード
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <div id="footer"></div>
+
+  <script src="/script/script.js"></script>
+  <script src="/script/tools/metronome.js"></script>
+</body>
+</html>

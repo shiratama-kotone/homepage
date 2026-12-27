@@ -148,5 +148,11 @@
     "desc": "2で割った余りを逆から読んで2進数に変換。計算過程も確認できる。",
     "category": "学習",
     "url": "/tools/useful/binary-converter.html"
-  }
+  },
+  {
+  "title": "メトロノーム音源生成",
+  "desc": "BPM・拍子を設定し、途中のテンポ変更にも対応したWAV音源を生成。",
+  "category": "音楽",
+  "url": "/tools/useful/metronome.html"
+}
 ]
