@@ -138,6 +138,108 @@
     "url": "/tools/useful/text-diff.html"
   },
   {
+    "title": "SNS投稿文字数チェッカー",
+    "desc": "投稿先ごとの文字数を確認しながら文章を作成",
+    "category": "SNS",
+    "url": "/tools/sns/sns-post-counter.html"
+  },
+  {
+    "title": "ハッシュタグ候補メーカー",
+    "desc": "キーワードからハッシュタグ候補を組み立てる",
+    "category": "SNS",
+    "url": "/tools/sns/hashtag-maker.html"
+  },
+  {
+    "title": "SNS投稿プレビュー",
+    "desc": "投稿文と画像をカード形式でプレビュー",
+    "category": "SNS",
+    "url": "/tools/sns/post-preview.html"
+  },
+  {
+    "title": "プロフィール文メーカー",
+    "desc": "プロフィール情報を組み合わせて自己紹介文を作成",
+    "category": "SNS",
+    "url": "/tools/sns/profile-bio-maker.html"
+  },
+  {
+    "title": "SNS文字装飾メーカー",
+    "desc": "英数字をUnicode装飾文字に変換",
+    "category": "SNS",
+    "url": "/tools/sns/text-decorator.html"
+  },
+  {
+    "title": "OGPプレビュー",
+    "desc": "SNS共有カードを手入力で再現して確認",
+    "category": "SNS",
+    "url": "/tools/sns/ogp-preview.html"
+  },
+  {
+    "title": "SNSアイコンプレビュー",
+    "desc": "画像を丸型・四角型・小さい表示で確認",
+    "category": "SNS",
+    "url": "/tools/sns/icon-preview.html"
+  },
+  {
+    "title": "SNS画像サイズ調整",
+    "desc": "投稿先に合わせた画像サイズに変換して保存",
+    "category": "SNS",
+    "url": "/tools/sns/image-resizer.html"
+  },
+  {
+    "title": "透過画像チェッカー",
+    "desc": "画像の透明部分を市松模様の上で確認",
+    "category": "SNS",
+    "url": "/tools/sns/transparency-check.html"
+  },
+  {
+    "title": "SNSリンクまとめメーカー",
+    "desc": "SNSリンクをまとめたプロフィール用HTMLを生成",
+    "category": "SNS",
+    "url": "/tools/sns/social-links-maker.html"
+  },
+  {
+    "title": "フォロワー記録",
+    "desc": "日付ごとのフォロワー数を端末内に記録してグラフ表示",
+    "category": "SNS",
+    "url": "/tools/sns/follower-log.html"
+  },
+  {
+    "title": "投稿予定カレンダー",
+    "desc": "投稿予定を端末内に保存して管理",
+    "category": "SNS",
+    "url": "/tools/sns/post-calendar.html"
+  },
+  {
+    "title": "Discordタイムスタンプ生成器",
+    "desc": "Discordで日時を各ユーザーの現地時間に変換するタイムスタンプを作成",
+    "category": "SNS",
+    "url": "/tools/sns/discord-timestamp.html"
+  },
+  {
+    "title": "Discord Embedプレビュー",
+    "desc": "DiscordのEmbed風カードを入力内容からプレビュー",
+    "category": "SNS",
+    "url": "/tools/sns/discord-embed.html"
+  },
+  {
+    "title": "Markdownプレビュー",
+    "desc": "Markdownを書いてプレビュー（簡易対応）",
+    "category": "SNS",
+    "url": "/tools/sns/markdown-preview.html"
+  },
+  {
+    "title": "OGP・メタタグ生成器",
+    "desc": "ページタイトルや画像からSNS共有用メタタグを生成",
+    "category": "SNS",
+    "url": "/tools/sns/meta-tag-maker.html"
+  },
+  {
+    "title": "SNSサービス一覧",
+    "desc": "主要SNS・配信サービスの公式サイトを検索",
+    "category": "SNS",
+    "url": "/tools/sns/sns-service-list.html"
+  },
+  {
     "title": "QRコード生成ツール",
     "desc": "URL・Wi-Fi・連絡先などをQRコード化。色・形・ロゴをカスタマイズしてPNG・SVGで保存。",
     "category": "便利",
@@ -150,9 +252,21 @@
     "url": "/tools/useful/binary-converter.html"
   },
   {
-  "title": "メトロノーム音源生成",
-  "desc": "BPM・拍子を設定し、途中のテンポ変更にも対応したWAV音源を生成。",
-  "category": "音楽",
-  "url": "/tools/useful/metronome.html"
-}
+    "title": "メトロノーム音源生成",
+    "desc": "BPM・拍子を設定し、途中のテンポ変更にも対応したWAV音源を生成。",
+    "category": "音楽",
+    "url": "/tools/useful/metronome.html"
+  },
+  {
+    "title": "横動画→縦動画変換",
+    "desc": "横長動画をぼかし背景付きの縦長9:16動画に変換して保存",
+    "category": "動画",
+    "url": "/tools/useful/vertical-video.html"
+  },
+  {
+    "title": "TJA密度倍増ツール",
+    "desc": "TJA譜面の音符密度を2倍、10倍、16倍などに増やす",
+    "category": "太鼓の達人",
+    "url": "/tools/taiko-no-tatsujin/tja-density.html"
+  }
 ]

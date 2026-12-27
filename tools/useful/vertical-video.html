@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>横動画→縦動画変換</title>
+<meta name="description" content="横長動画を、ぼかし背景付きの縦長9:16動画に変換。プレビューとMP4書き出しに対応。">
+<link rel="stylesheet" href="/style/style.css?v=20261218">
+<link rel="stylesheet" href="/style/tools.css?v=20261218">
+<link rel="icon" href="/assets/favicon.ico">
+</head>
+<body>
+<div id="header"></div>
+<main class="content vertical-video-wrap">
+<h1>横動画→縦動画変換</h1>
+<p class="tool-back"><a href="/tools/index.html">← ツール一覧に戻る</a></p>
+<p>横長動画を縦長9:16に変換するよ。中央に元動画を横幅いっぱいで配置して、上下には同じ動画を拡大・ぼかした背景を敷くよ。</p>
+<section class="vv-card">
+<h2>1. 動画を選択</h2>
+<label class="vv-file">動画ファイルを選択
+<input id="vv-file" type="file" accept="video/*">
+</label>
+<p id="vv-name" class="vv-muted">まだ動画が選択されていません。</p>
+<video id="vv-source" playsinline controls></video>
+<progress id="vv-load-progress" hidden></progress>
+<p id="vv-load-text" class="vv-muted" hidden>動画のプレビューを準備中…</p>
+</section>
+<section class="vv-card">
+<h2>2. プレビュー</h2>
+<div class="vv-preview-shell"><canvas id="vv-preview" width="360" height="640" aria-label="縦長動画のプレビュー"></canvas></div>
+<div class="vv-settings">
+<label>背景のぼかし <output id="vv-blur-value">32px</output>
+<input id="vv-blur" type="range" min="0" max="70" value="32">
+</label>
+<label>背景の拡大 <output id="vv-zoom-value">1.2倍</output>
+<input id="vv-zoom" type="range" min="100" max="180" value="120">
+</label>
+</div>
+<p id="vv-size" class="vv-muted">出力サイズ：動画を読み込むと自動で決まるよ。</p>
+<p class="vv-muted">元動画の解像度を基準に、最大1080×1920までの9:16サイズを自動選択するよ。</p>
+</section>
+<section class="vv-card">
+<h2>3. 書き出し</h2>
+<label class="vv-format-label">出力形式
+<select id="vv-format" class="vv-format-select">
+<option value="mp4">MP4（H.264 / AAC）</option>
+</select>
+</label>
+<label class="vv-speed-label">処理速度とメモリ使用量
+<select id="vv-speed" class="vv-format-select">
+<option value="1">省メモリ（1スレッド）</option>
+<option value="2">2スレッド</option>
+<option value="4">4スレッド</option>
+<option value="6">6スレッド</option>
+<option value="8">最大速度（最大8スレッド）</option>
+</select>
+</label>
+<p id="vv-speed-note" class="vv-muted">スレッド数が多いほど速くなる場合があるけど、メモリ使用量も増えるよ。</p>
+<div class="vv-engine-loading">
+  <progress id="vv-engine-progress" max="100" value="0" hidden></progress>
+  <p id="vv-engine-text" class="vv-muted" hidden>変換エンジンはまだ読み込まれていません。</p>
+</div>
+<button type="button" id="vv-export" class="vv-primary" disabled>縦動画を書き出す</button>
+<progress id="vv-progress" max="100" value="0" hidden></progress>
+<p id="vv-progress-text" class="vv-muted" hidden>0%（準備中）</p>
+<p id="vv-status" class="vv-muted" role="status" aria-live="polite">動画を選択すると書き出せるよ。</p>
+<details class="vv-log-panel" open>
+  <summary>起動ログ・診断情報</summary>
+  <div class="vv-log-actions"><button type="button" id="vv-log-copy">ログをコピー</button><button type="button" id="vv-log-clear">ログを消去</button></div>
+  <pre id="vv-log" aria-live="polite">ログ待機中…</pre>
+</details>
+<a id="vv-download" hidden>変換した動画を保存</a>
+</section>
+<section class="vv-card">
+<h2>仕様・注意</h2>
+<p class="vv-muted">動画は端末内のブラウザで処理し、動画データをサーバーへアップロードしないよ。変換エンジンの初回読み込みにはインターネット接続が必要で、約30MB以上のデータを読み込む場合があるよ。長い動画や高解像度の動画は、端末の空きメモリや処理性能によって時間がかかることがあるよ。メモリ不足を防ぐため、ほかのアプリを閉じてから使うのがおすすめ。変換中はこのページを閉じずに待ってね。</p>
+</section>
+</main>
+<div id="footer"></div>
+<script src="/script/script.js"></script>
+<script src="/assets/ffmpeg/ffmpeg.js"></script>
+<script src="/script/tools/vertical-video.js?v=11"></script>
+</body>
+</html>

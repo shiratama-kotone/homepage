@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="太鼓の達人のTJA譜面の音符密度を2倍、4倍、10倍、16倍などに増やすツール。">
+<link rel="canonical" href="https://homepage.shiratama-kotone.jp/tools/taiko-no-tatsujin/tja-density.html">
+<title>TJA密度倍増ツール</title>
+<link rel="stylesheet" href="/style/style.css?v=20261218">
+<link rel="stylesheet" href="/style/tools.css?v=20261218">
+<link rel="icon" href="/assets/favicon.ico">
+<style>
+.density-tool{max-width:850px;margin:auto}.density-panel{padding:16px;margin:14px 0;border:1px solid var(--border);border-radius:12px;background:var(--card)}.density-tool input,.density-tool select{box-sizing:border-box;max-width:100%;padding:10px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);font:inherit}.density-tool button{padding:10px 14px;border:1px solid var(--border);border-radius:9px;background:var(--bg);color:var(--text);cursor:pointer}.density-tool button.primary{background:var(--link);color:white;border-color:var(--link)}.density-actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.density-status{padding:12px;border:1px solid var(--border);border-radius:9px;background:var(--bg);white-space:pre-wrap;overflow-wrap:anywhere;min-height:42px}.density-hint{font-size:.9rem;color:var(--muted);line-height:1.7}.density-row{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:10px 0}.density-row label{display:flex;gap:7px;align-items:center}.density-row input[type=number]{width:90px}.density-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.density-stat{padding:10px;border:1px solid var(--border);border-radius:9px}.density-stat strong{display:block;font-size:1.2rem}@media(max-width:560px){.density-stats{grid-template-columns:1fr 1fr}}
+</style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-XGM94MF3RY');</script>
+</head>
+<body>
+<div id="header"></div>
+<main class="content density-tool">
+<p class="tool-back"><a href="/tools/index.html">← ツール一覧に戻る</a></p>
+<h1>TJA密度倍増ツール</h1>
+<p>TJA譜面の音符を増やして、高密度譜面を作成するツールだよ。ZIPを読み込めば、音源などを残したままZIPで書き出せるよ。</p>
+<section class="density-panel">
+<h2>ファイル</h2>
+<div class="density-row"><label for="file">TJA / ZIPファイル</label><input id="file" type="file" accept=".tja,.zip,application/x-tja,application/zip"></div>
+<div class="density-row"><label for="readEncoding">読み込む文字コード</label><select id="readEncoding"><option value="shift_jis" selected>Shift_JIS / CP932</option><option value="utf-8">UTF-8</option><option value="euc-jp">EUC-JP</option></select></div>
+<div class="density-row"><label for="writeEncoding">書き出す文字コード</label><select id="writeEncoding"><option value="shift_jis" selected>Shift_JIS / CP932</option><option value="utf-8">UTF-8</option><option value="euc-jp">EUC-JP</option></select></div>
+<div class="density-row"><label for="factor">倍率</label><select id="factor"><option value="2">2倍</option><option value="4">4倍</option><option value="8">8倍</option><option value="10" selected>10倍</option><option value="16">16倍</option><option value="custom">カスタム</option></select><input id="custom" type="number" min="2" max="32" value="3" hidden aria-label="カスタム倍率"></div>
+<div class="density-actions"><button class="primary" id="convert" disabled>密度を増やす</button><button id="reset">リセット</button></div>
+<div class="density-status" id="status" aria-live="polite">TJAまたはZIPファイルを選択してね。</div>
+</section>
+<section class="density-panel" id="resultPanel" hidden>
+<h2>変換結果</h2>
+<div class="density-stats"><div class="density-stat">変換前の音符<strong id="before">-</strong></div><div class="density-stat">変換後の音符<strong id="after">-</strong></div><div class="density-stat">大音符（3・4）変換後<strong id="big">-</strong></div><div class="density-stat">小節数<strong id="measures">-</strong></div></div>
+<div class="density-actions"><button class="primary" id="download">変換したファイルをダウンロード</button></div>
+<p class="density-hint">BPM・OFFSET・MEASURE・SCROLLなどの命令と、小節区切りのカンマは変更しないよ。</p>
+</section>
+<section class="density-panel"><h2>変換のしくみ</h2><p class="density-hint">各小節の音符データを細かく分割して、同じ音符を指定倍率ぶん配置するよ。休符も同じ比率で細分化するため、小節の長さや曲全体のタイミングは変わらないよ。大音符（3・4）も増やすよ。連打・風船などの特殊記号は開始記号を重複させず、後ろを休符で埋めるよ。風船の必要打数（#BALLOON）も倍率に合わせて増やすよ。</p></section>
+</main>
+<div id="footer"></div>
+<script src="https://cdn.jsdelivr.net/npm/encoding-japanese@2.2.0/encoding.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="/script/tools/taiko-no-tatsujin/tja-density.js?v=20261226-4"></script>
+<script src="/script/script.js"></script>
+</body></html>

@@ -2,13 +2,14 @@
 "use strict";
 
 (() => {
-  const API_BASE = "https://api.chunisupport.net";
+  const USER_API_BASE = "https://chunisupport-proxy.shiratama-kotone.workers.dev";
   const SONGS_URL = "https://static.chunisupport.net/v1/songs.json";
   const JACKET_BASE = "https://image.chunisupport.net/jackets/chunithm/";
 
   const SETTINGS_KEY = "chunisupport_rating_settings_v1";
   const MANUAL_KEY = "chunisupport_rating_manual_v1";
   const IMPORT_KEY = "chunisupport_rating_import_v1";
+  const RESET_NEW_KEY = "chunisupport_rating_new_reset_v1";
 
   const DIFFS = ["BASIC", "ADVANCED", "EXPERT", "MASTER", "ULTIMA"];
   const $ = id => document.getElementById(id);
@@ -19,6 +20,7 @@
   let playerData = null;
   let importedData = readStorage(IMPORT_KEY, null);
   let manualRecords = readStorage(MANUAL_KEY, []);
+  let newFrameReset = readStorage(RESET_NEW_KEY, false);
   let selectedSong = null;
   let lastErrorText = "";
 
@@ -320,7 +322,7 @@
 
     try {
       const url =
-        API_BASE + "/v1/users/" + encodeURIComponent(username);
+        USER_API_BASE + "/v1/users/" + encodeURIComponent(username);
 
       const result = await fetchJson(url, token);
 
@@ -521,9 +523,11 @@
       id: String(record.id),
       title: record.title || song?.title || "曲名不明",
       img: record.img || song?.jacket || "",
-      isNew: typeof record.isNew === "boolean"
-        ? record.isNew
-        : Boolean(song?.is_new),
+      isNew: newFrameReset
+        ? false
+        : (typeof record.isNew === "boolean"
+          ? record.isNew
+          : Boolean(song?.is_new)),
       rating: calcRate(Number(record.const), Number(record.score)),
       manual: true,
       imported: false
@@ -541,9 +545,9 @@
         .filter(record => record.is_played !== false)
         .forEach(record => {
           const song = songsById.get(String(record.id));
-          const isNew = song
-            ? Boolean(song.is_new)
-            : Boolean(record.is_new);
+          const isNew = newFrameReset
+            ? false
+            : (song ? Boolean(song.is_new) : Boolean(record.is_new));
 
           result.push(
             normalizeApiRecord(record, isNew, imported)
@@ -558,7 +562,7 @@
     });
 
     (records.new || []).forEach(record => {
-      result.push(normalizeApiRecord(record, true, imported));
+      result.push(normalizeApiRecord(record, !newFrameReset, imported));
     });
 
     return result;
@@ -607,7 +611,7 @@
   }
 
   // -------------------------
-  // BEST / NEW
+  // BEST 30
   // -------------------------
 
   function getFrameRecords() {
@@ -618,12 +622,42 @@
       .sort((a, b) => b.rating - a.rating)
       .slice(0, 30);
 
-    const newer = all
-      .filter(record => record.isNew)
-      .sort((a, b) => b.rating - a.rating)
-      .slice(0, 20);
+    const newer = newFrameReset
+      ? []
+      : all
+          .filter(record => record.isNew)
+          .sort((a, b) => b.rating - a.rating)
+          .slice(0, 20);
 
     return { best, newer };
+  }
+
+  function resetNewFrame() {
+    const oldNewCount = getMergedRecords().filter(record => record.isNew).length;
+
+    if (!newFrameReset) {
+      if (!oldNewCount) {
+        $("resetNewFrameStatus").textContent =
+          "リセット対象の旧NEW枠データが見つからなかったよ。";
+        return;
+      }
+
+      if (!confirm(
+        "旧NEW枠の記録をBEST 30の候補に加えて再計算するよ。\n" +
+        "データ自体は削除せず、いつでも元に戻せるよ。実行する？"
+      )) return;
+
+      newFrameReset = true;
+    } else {
+      if (!confirm(
+        "BEST 30の再構築を解除して、元のNEW判定に戻すよ。実行する？"
+      )) return;
+
+      newFrameReset = false;
+    }
+
+    writeStorage(RESET_NEW_KEY, newFrameReset);
+    renderAll();
   }
 
   // -------------------------
@@ -633,10 +667,10 @@
   function renderProfile() {
     const frames = getFrameRecords();
 
-    const total = [
-      ...frames.best,
-      ...frames.newer
-    ].reduce((sum, record) => sum + (Number(record.rating) || 0), 0);
+    const total = [...frames.best, ...frames.newer].reduce(
+      (sum, record) => sum + (Number(record.rating) || 0),
+      0
+    );
 
     $("playerRating").textContent = (total / 50).toFixed(2);
 
@@ -719,9 +753,18 @@
 
     renderSongList("bestList", frames.best);
     renderSongList("newList", frames.newer);
-
     $("bestCount").textContent = frames.best.length + " / 30";
     $("newCount").textContent = frames.newer.length + " / 20";
+
+    const resetButton = $("resetNewFrameBtn");
+    if (resetButton) {
+      resetButton.textContent = newFrameReset
+        ? "再構築を解除"
+        : "新曲枠をリセットしてBESTを再構築";
+      $("resetNewFrameStatus").textContent = newFrameReset
+        ? "再構築済み。旧NEW枠の記録もBEST 30の候補に含めているよ。"
+        : "旧NEW枠の記録はまだBEST 30に含めていないよ。";
+    }
   }
 
   function renderManualList() {
@@ -926,14 +969,6 @@
 
     const difficulty = $("difficulty").value;
     const chart = selectedSong.charts?.[difficulty];
-    const frame = $("manualFrame").value;
-
-    if (frame !== "best" && frame !== "new") {
-      $("manualStatus").textContent =
-        "BEST枠かNEW枠を選択してね。";
-      return;
-    }
-
     const constant = Number($("manualConst").value);
     const score = Number($("manualScore").value);
 
@@ -966,7 +1001,7 @@
       const: constant,
       score,
       img: selectedSong.jacket || "",
-      isNew: frame === "new",
+      isNew: false,
       date: $("manualDate").value || null
     };
 
@@ -1203,6 +1238,7 @@
 
     $("loadSongsBtn").addEventListener("click", loadSongs);
     $("loadBtn").addEventListener("click", loadData);
+    $("resetNewFrameBtn").addEventListener("click", resetNewFrame);
     $("saveSettingsBtn").addEventListener("click", saveSettings);
 
     $("importBtn").addEventListener("click", importDataFile);
@@ -1226,7 +1262,7 @@
       $("manualConst").value = "";
       $("manualScore").value = "";
       $("manualDate").value = "";
-      $("manualFrame").value = "";
+
 
       $("selectedSong").textContent =
         "楽曲が選択されていないよ。";

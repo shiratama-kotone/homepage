@@ -6,7 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CHUNITHM レート計算</title>
 
-  <link rel="stylesheet" href="/style/style.css">
+  <link rel="stylesheet" href="/style/style.css?v=20261218">
 
   <style>
     #chuni-rating {
@@ -334,6 +334,7 @@
       }
     }
   </style>
+  <link rel="canonical" href="https://homepage.shiratama-kotone.jp/tools/chunithm/rating">
 </head>
 <!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-XGM94MF3RY"></script>
@@ -350,7 +351,7 @@
 
 
     <p class="description">
-      ChuniSupportのユーザーデータと手動入力したスコアをまとめて、BEST 30・NEW 20を計算するよ。
+      ChuniSupportのユーザーデータと手動入力したスコアをまとめて、BEST 30を計算するよ。
     </p>
 
     <section class="card" aria-label="プレイヤー情報">
@@ -361,7 +362,7 @@
         </div>
 
         <div class="profile-item">
-          <span class="profile-label">RATING（BEST30＋NEW20）</span>
+          <span class="profile-label">RATING（BEST 30＋NEW 20）</span>
           <span class="profile-value" id="playerRating">0.00</span>
         </div>
 
@@ -542,6 +543,11 @@
           <span class="count" id="bestCount">0 / 30</span>
         </div>
 
+        <div class="button-row">
+          <button type="button" id="resetNewFrameBtn">新曲枠をリセットしてBESTを再構築</button>
+        </div>
+        <p class="status" id="resetNewFrameStatus" aria-live="polite">旧NEW枠の記録をBEST 30の候補に加え、NEW 20を空にできるよ。</p>
+
         <div class="score-list" id="bestList">
           <p class="empty-note">まだ記録がないよ。</p>
         </div>
@@ -588,16 +594,6 @@
 
             <select id="difficulty">
               <option value="">楽曲を選択してね</option>
-            </select>
-          </div>
-
-          <div>
-            <label for="manualFrame">振り分け先</label>
-
-            <select id="manualFrame" required>
-              <option value="">選択してね</option>
-              <option value="best">BEST枠</option>
-              <option value="new">NEW枠</option>
             </select>
           </div>
 

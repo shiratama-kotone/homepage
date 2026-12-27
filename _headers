@@ -3,6 +3,10 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 
+/tools/useful/vertical-video.html
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
 /assets/index.html
   Cache-Control: no-cache, must-revalidate
 
