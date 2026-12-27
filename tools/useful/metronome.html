@@ -165,7 +165,7 @@
       <div class="metro-grid">
         <div class="metro-field">
           <label for="bpm">初期BPM</label>
-          <input id="bpm" type="number" min="1" max="999" value="120">
+          <input id="bpm" type="number" min="1" step="1" value="120">
         </div>
 
         <div class="metro-field">
@@ -240,7 +240,7 @@
           <div class="metro-field">
             <label>BPM</label>
             <input class="change-bpm" type="number"
-              min="1" max="999" value="150">
+              min="1" step="1" value="150">
           </div>
 
           <button type="button" class="remove-change">
@@ -285,6 +285,6 @@
   <div id="footer"></div>
 
   <script src="/script/script.js"></script>
-  <script src="/script/tools/metronome.js"></script>
+  <script src="/script/tools/metronome.js?v=2"></script>
 </body>
 </html>

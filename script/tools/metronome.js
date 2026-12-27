@@ -69,7 +69,6 @@ function createChangeRow(type = "bar", position = 5, bpm = 150) {
   bpmInput.type = "number";
   bpmInput.className = "change-bpm";
   bpmInput.min = "1";
-  bpmInput.max = "999";
   bpmInput.value = bpm;
 
   bpmField.append(bpmLabel, bpmInput);
@@ -112,8 +111,8 @@ function getSettings() {
   const normalFreq = Number($("normalFreq").value);
   const accentFreq = Number($("accentFreq").value);
 
-  if (!Number.isInteger(bpm) || bpm < 1 || bpm > 999) {
-    throw new Error("初期BPMは1～999で指定してね。");
+  if (!Number.isInteger(bpm) || bpm < 1) {
+    throw new Error("初期BPMは1以上の整数で指定してね。");
   }
 
   if (!Number.isInteger(numerator) || numerator < 1 || numerator > 32) {
@@ -149,8 +148,8 @@ function getSettings() {
     }
 
     if (!Number.isInteger(newBpm) ||
-        newBpm < 1 || newBpm > 999) {
-      throw new Error(`${index + 1}番目のBPMは1～999で指定してね。`);
+        newBpm < 1) {
+      throw new Error(`${index + 1}番目のBPMは1以上の整数で指定してね。`);
     }
 
     let beat;
