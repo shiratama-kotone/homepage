@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="LRC形式の歌詞ファイルを読み込み、タイムタグを編集・確認・保存できるツール。">
+<link rel="canonical" href="https://homepage.shiratama-kotone.jp/tools/music/lrc-editor.html">
+<title>LRC歌詞エディター</title>
+<link rel="stylesheet" href="/style/style.css">
+<link rel="stylesheet" href="/style/tools.css">
+<link rel="stylesheet" href="/style/tools/music/lrc-editor.css?v=3">
+<link rel="icon" href="/assets/favicon.ico">
+</head>
+<body>
+<div id="header"></div>
+<main class="content lrc-tool">
+<h1>LRC歌詞エディター</h1>
+<p class="tool-back"><a href="/tools/index.html">← ツール一覧に戻る</a></p>
+<p>LRCファイルを読み込んで歌詞とタイムタグを編集できるよ。音源を読み込めば、再生位置に合わせて歌詞を表示できるよ。</p>
+
+<section class="lrc-panel">
+<h2>ファイル</h2>
+<div class="lrc-actions">
+<label class="lrc-button" for="lrc-file">LRCを読み込む</label>
+<input id="lrc-file" type="file" accept=".lrc,.txt,text/plain">
+<label class="lrc-button lrc-secondary" for="audio-file">音源を読み込む</label>
+<input id="audio-file" type="file" accept="audio/*">
+<button id="new-file" type="button" class="lrc-secondary">新規作成</button>
+<button id="save-file" type="button">LRCを書き出す</button>
+</div>
+<p id="file-status" class="lrc-muted" role="status" aria-live="polite">LRCファイルを選択するか、新規作成してね。</p>
+</section>
+
+<section class="lrc-panel">
+<h2>曲情報</h2>
+<div class="lrc-meta">
+<label>曲名 <input id="meta-ti" type="text" placeholder="曲名"></label>
+<label>アーティスト <input id="meta-ar" type="text" placeholder="アーティスト"></label>
+<label>アルバム <input id="meta-al" type="text" placeholder="アルバム"></label>
+<label>作成者 <input id="meta-by" type="text" placeholder="作成者"></label>
+<label>オフセット (ms) <input id="meta-offset" type="number" step="1" value="0"></label>
+</div>
+</section>
+
+<section class="lrc-panel lrc-bulk-panel">
+<h2>歌詞を入力</h2>
+<p class="lrc-muted">歌詞を複数行入力してね。ボタンを押すたびに先頭の1行だけ追加され、その行は入力欄から消えるよ。</p>
+<textarea id="bulk-lyrics" rows="8" placeholder="1行目の歌詞
+2行目の歌詞
+3行目の歌詞"></textarea>
+<div class="lrc-actions"><button id="add-bulk-lyrics" type="button">次の1行を追加</button></div>
+</section>
+
+<section class="lrc-panel">
+<div class="lrc-section-heading"><h2>歌詞タイムライン</h2><div class="lrc-actions"><button id="add-at-current" type="button">● 今の位置に歌詞を追加</button><button id="add-line" type="button" class="lrc-secondary">＋ 行を追加</button></div></div>
+<p class="lrc-muted">時刻は「分:秒.百分の一秒」。例: 01:23.45。時刻が同じ行も作れるよ。</p>
+<div id="line-list" class="lrc-line-list"></div>
+</section>
+
+<section class="lrc-panel">
+<h2>再生・同期プレビュー</h2>
+<div class="lrc-actions">
+<button id="play-pause" type="button" disabled>再生</button>
+<button id="add-at-playback" type="button" disabled>● 再生しながら歌詞を打つ</button>
+<button id="stop-audio" type="button" class="lrc-secondary" disabled>停止</button>
+</div>
+<audio id="audio-player" controls preload="metadata"></audio>
+<div class="lrc-now">
+<div id="current-time">00:00.00</div>
+<div id="current-lyric" aria-live="polite">ここに再生中の歌詞が表示されるよ。</div>
+</div>
+<div id="preview-list" class="lrc-preview-list"></div>
+</section>
+
+<section class="lrc-panel">
+<h2>一括調整</h2>
+<div class="lrc-shift">
+<label>全行の時刻をずらす (ms)<input id="shift-ms" type="number" value="0" step="10"></label>
+<button id="apply-shift" type="button" class="lrc-secondary">一括調整を適用</button>
+</div>
+<p class="lrc-muted">プラスで後ろへ、マイナスで前へ移動するよ。0秒より前にはならないよ。</p>
+</section>
+</main>
+<div id="footer"></div>
+<script src="/script/script.js"></script>
+<script src="/script/tools/music/lrc-editor.js?v=6"></script>
+</body>
+</html>

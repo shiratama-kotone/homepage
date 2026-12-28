@@ -72,6 +72,12 @@
     "url": "/tools/sns/niconico-20th.html"
   },
   {
+    "title": "LRC歌詞エディター",
+    "desc": "LRC歌詞ファイルの閲覧・編集・タイムタグ調整。音源と同期してプレビュー。",
+    "category": "音楽",
+    "url": "/tools/music/lrc-editor.html"
+  },
+  {
     "title": "音楽キー変更",
     "desc": "音声ファイルのキーを半音単位で変更・試聴・元の拡張子で書き出し",
     "category": "音楽",
