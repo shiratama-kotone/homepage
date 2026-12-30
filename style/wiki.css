@@ -95,6 +95,8 @@ body:has(.wiki-site-header) .content h3 {
   font-size: 1.12rem;
   font-weight: 600;
   margin: 1.5em 0 .5em;
+  padding-bottom: 3px;
+  border-bottom: 1px solid var(--wiki-border);
 }
 body:has(.wiki-site-header) .content p { margin: .7em 0; }
 body:has(.wiki-site-header) .content ul,
